@@ -15,7 +15,17 @@ npm run db:seed -w apps/api
 npm run dev:api
 ```
 
-Сервер відповідає на http://localhost:3000/api/v1. Документація: http://localhost:3000/docs. Готові запити: `apps/api/requests.http`. Навчальні токени: `student-token`, `teacher-token`, `admin-token`.
+Сервер відповідає на http://localhost:3000/api/v1. Документація: http://localhost:3000/docs. Готові запити: `apps/api/requests.http`. Перевірка стану: http://localhost:3000/health/ready.
+
+Навчальні токени: `student-token`, `teacher-token`, `admin-token`.
+
+Якщо щось не працює:
+
+- «Перевірте змінні середовища»: немає файлу `apps/api/.env`.
+- `/health/ready` відповідає 503: база не запущена, виконайте `npm run db:up`.
+- `EADDRINUSE`: порт 3000 зайнятий. Зупиніть іншу програму або додайте `PORT=3005` у `.env`.
+- Запити відповідають 401: бракує заголовка `Authorization: Bearer student-token`.
+- Запити з токеном відповідають 500 або 401 одразу після запуску: не виконано `db:deploy` чи `db:seed`.
 
 ## Команди для бази
 
@@ -67,10 +77,10 @@ npm run dev:api
 
 ## Код уроків
 
-Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 33:
+Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 34:
 
 ```
-git switch --detach lesson-33
+git switch --detach lesson-34
 ```
 
 ## Звіти та AI

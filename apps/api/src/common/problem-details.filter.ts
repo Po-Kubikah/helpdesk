@@ -26,7 +26,10 @@ function describe(exception: unknown): Described {
   if (exception instanceof HttpException) {
     const body = exception.getResponse();
     const status = exception.getStatus();
-    if (typeof body === 'string') return { status, detail: body, extra: {} };
+    // Подробиці збою сервера, наприклад адресу бази, клієнт не бачить
+    if (typeof body === 'string' || status >= 500) {
+      return { status, detail: exception.message, extra: {} };
+    }
     const extra = { ...body } as Record<string, unknown>;
     delete extra.message; // уже в detail
     delete extra.error; // уже в title
@@ -71,13 +74,13 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       .type('application/problem+json')
       .send(
         JSON.stringify({
+          ...extra, // спершу, щоб не перекрити основних полів
           type: 'about:blank',
           title: STATUS_CODES[status],
           status,
           detail,
           instance: req.originalUrl,
           requestId,
-          ...extra,
         }),
       );
   }

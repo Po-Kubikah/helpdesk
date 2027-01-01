@@ -1,0 +1,32 @@
+import { plainToInstance, Type } from 'class-transformer';
+import { IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
+
+// Усі налаштування застосунку. Без обов'язкових сервер не запуститься
+export class Env {
+  @IsUrl(
+    { protocols: ['postgresql', 'postgres'], require_tld: false },
+    { message: 'DATABASE_URL має бути адресою postgresql://…' },
+  )
+  DATABASE_URL!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  PORT: number = 3000;
+}
+
+export function validateEnv(source: Record<string, unknown>): Env {
+  const env = plainToInstance(Env, source);
+  const errors = validateSync(env);
+  if (errors.length > 0) {
+    const messages = errors.flatMap((error) =>
+      Object.values(error.constraints ?? {}),
+    );
+    // Значень не показуємо: там можуть бути паролі
+    throw new Error(
+      `Перевірте змінні середовища (.env):\n- ${messages.join('\n- ')}`,
+    );
+  }
+  return env;
+}
