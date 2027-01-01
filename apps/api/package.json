@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node src/index.ts",
+    "build": "tsc",
+    "start": "npm run build && node dist/src/index.js",
+    "test": "npm run build && node --test \"dist/test/**/*.spec.js\"",
     "typecheck": "tsc --noEmit"
   }
 }

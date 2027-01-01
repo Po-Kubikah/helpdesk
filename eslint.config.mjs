@@ -11,5 +11,19 @@ export default defineConfig(
     languageOptions: { parserOptions: { projectService: true } },
     rules: { eqeqeq: 'error' },
   },
+  {
+    // test() з node:test повертає Promise, але чекати на нього не потрібно
+    files: ['apps/api/test/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        {
+          allowForKnownSafeCalls: [
+            { from: 'package', package: 'node:test', name: 'test' },
+          ],
+        },
+      ],
+    },
+  },
   prettier, // останнім: вимикає правила, що сперечаються з Prettier
 );

@@ -1,17 +1,18 @@
-import { versions } from 'node:process';
+import { InMemoryRepository } from './common/in-memory.repository.js';
+import { newTicket } from './tickets/ticket.inputs.js';
+import {
+  canTransition,
+  slaHours,
+  type Ticket,
+} from './tickets/ticket.model.js';
 
-const requiredMajor = 24;
+const tickets = new InMemoryRepository<Ticket>();
 
-function isSupported(version: string): boolean {
-  const major = Number(version.split('.')[0]);
-  return major === requiredMajor;
-}
+const ticket = await tickets.create(
+  newTicket({ title: 'Не працює проєктор', priority: 'high' }, 1, new Date()),
+);
 
-if (isSupported(versions.node)) {
-  console.log(`Середовище готове: Node.js ${versions.node}`);
-} else {
-  console.error(
-    `Потрібна версія Node.js ${requiredMajor}, а зараз ${versions.node}`,
-  );
-  process.exitCode = 1;
-}
+console.log(`Заявка ${ticket.id}: ${ticket.title}, стан ${ticket.status}`);
+console.log(`Розв'язати за ${slaHours(ticket.priority)} год`);
+console.log(`open → in_progress: ${canTransition('open', 'in_progress')}`);
+console.log(`closed → open: ${canTransition('closed', 'open')}`);
