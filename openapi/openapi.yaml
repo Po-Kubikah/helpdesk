@@ -1,0 +1,428 @@
+openapi: 3.1.0
+info:
+  title: helpdesk API
+  version: 1.0.0
+  description: Контракт служби технічної підтримки. Сервер пишемо за цим файлом.
+  contact:
+    name: По кубиках
+    url: https://github.com/Po-Kubikah/helpdesk
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Локальний сервер
+tags:
+  - name: tickets
+    description: Заявки та їхні стани
+  - name: comments
+    description: Коментарі до заявок
+  - name: users
+    description: Користувачі
+  - name: stats
+    description: Підсумки для адміністратора
+security:
+  - bearer: []
+
+paths:
+  /tickets:
+    get:
+      operationId: listTickets
+      tags: [tickets]
+      summary: Сторінка заявок
+      description: Фільтри можна поєднувати. Без параметрів повертає найновіші заявки.
+      parameters:
+        - {
+            name: page,
+            in: query,
+            schema: { type: integer, minimum: 1, default: 1 },
+          }
+        - {
+            name: pageSize,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 10 },
+          }
+        - {
+            name: status,
+            in: query,
+            schema: { $ref: '#/components/schemas/TicketStatus' },
+          }
+        - {
+            name: priority,
+            in: query,
+            schema: { $ref: '#/components/schemas/Priority' },
+          }
+        - { name: tag, in: query, schema: { type: string, maxLength: 30 } }
+        - {
+            name: q,
+            in: query,
+            description: Текст у назві або описі,
+            schema: { type: string, maxLength: 100 },
+          }
+        - name: sort
+          in: query
+          description: Мінус означає спадання
+          schema:
+            {
+              type: string,
+              enum: [createdAt, -createdAt, priority, -priority],
+              default: -createdAt,
+            }
+      responses:
+        '200':
+          description: Сторінка заявок
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      operationId: createTicket
+      tags: [tickets]
+      summary: Створити заявку
+      description: Автора визначає сервер за токеном. Нова заявка завжди має стан open.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TicketCreate' }
+      responses:
+        '201':
+          description: Заявку створено
+          headers:
+            Location:
+              description: Адреса нової заявки
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /tickets/{ticketId}:
+    parameters:
+      - $ref: '#/components/parameters/TicketId'
+    get:
+      operationId: getTicket
+      tags: [tickets]
+      summary: Одна заявка
+      description: Повертає заявку за номером.
+      responses:
+        '200':
+          description: Заявка
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      operationId: updateTicket
+      tags: [tickets]
+      summary: Змінити поля заявки
+      description: Змінює лише передані поля. Стан так змінити не можна.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TicketUpdate' }
+      responses:
+        '200':
+          description: Оновлена заявка
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    delete:
+      operationId: deleteTicket
+      tags: [tickets]
+      summary: Видалити заявку
+      description: Дозволено лише адміністраторові.
+      responses:
+        '204':
+          description: Заявку видалено
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /tickets/{ticketId}/status:
+    parameters:
+      - $ref: '#/components/parameters/TicketId'
+    post:
+      operationId: changeTicketStatus
+      tags: [tickets]
+      summary: Змінити стан заявки
+      description: Окрема дія, бо не кожен перехід дозволено. Із closed переходів немає.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StatusChange' }
+      responses:
+        '200':
+          description: Заявка з новим станом
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /tickets/{ticketId}/comments:
+    parameters:
+      - $ref: '#/components/parameters/TicketId'
+    get:
+      operationId: listComments
+      tags: [comments]
+      summary: Коментарі до заявки
+      description: Стрічка від старих до нових. Наступну порцію беруть за nextCursor.
+      parameters:
+        - {
+            name: cursor,
+            in: query,
+            description: Номер останнього отриманого коментаря,
+            schema: { type: integer, minimum: 1 },
+          }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+      responses:
+        '200':
+          description: Порція коментарів
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommentFeed' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      operationId: createComment
+      tags: [comments]
+      summary: Додати коментар
+      description: Автора визначає сервер за токеном.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommentCreate' }
+      responses:
+        '201':
+          description: Коментар додано
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /users/me:
+    get:
+      operationId: getCurrentUser
+      tags: [users]
+      summary: Поточний користувач
+      description: Користувач, якому належить токен.
+      responses:
+        '200':
+          description: Користувач
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Кількість заявок за станом і пріоритетом
+      description: Лише числа, без даних заявок.
+      responses:
+        '200':
+          description: Підсумки
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+
+  parameters:
+    TicketId:
+      name: ticketId
+      in: path
+      required: true
+      description: Номер заявки
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    BadRequest:
+      description: Запит не вдалося розібрати, наприклад замість номера надіслано abc
+      content: &problem
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Немає токена або він недійсний
+      content: *problem
+    Forbidden:
+      description: Користувачеві бракує прав
+      content: *problem
+    NotFound:
+      description: Заявки немає
+      content: *problem
+    Conflict:
+      description: Такий перехід стану заборонено
+      content: *problem
+    ValidationFailed:
+      description: Дані не відповідають правилам
+      content: *problem
+
+  schemas:
+    TicketStatus:
+      type: string
+      enum: [open, in_progress, resolved, closed]
+    Priority:
+      type: string
+      enum: [low, medium, high, critical]
+    Role:
+      type: string
+      enum: [student, teacher, admin]
+    Ticket:
+      type: object
+      required:
+        [
+          id,
+          title,
+          status,
+          priority,
+          tags,
+          authorId,
+          assigneeId,
+          createdAt,
+          updatedAt,
+        ]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        status: { $ref: '#/components/schemas/TicketStatus' }
+        priority: { $ref: '#/components/schemas/Priority' }
+        tags: { type: array, items: { type: string } }
+        authorId: { type: integer }
+        assigneeId: { type: [integer, 'null'] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    TicketPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Ticket' } }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+    TicketCreate:
+      type: object
+      required: [title, priority]
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 4000 }
+        priority: { $ref: '#/components/schemas/Priority' }
+        tags:
+          {
+            type: array,
+            maxItems: 10,
+            items: { type: string, minLength: 1, maxLength: 30 },
+          }
+    TicketUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: string, maxLength: 4000 }
+        priority: { $ref: '#/components/schemas/Priority' }
+        tags:
+          {
+            type: array,
+            maxItems: 10,
+            items: { type: string, minLength: 1, maxLength: 30 },
+          }
+        assigneeId: { type: [integer, 'null'], minimum: 1 }
+    StatusChange:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { $ref: '#/components/schemas/TicketStatus' }
+    Comment:
+      type: object
+      required: [id, ticketId, authorId, text, createdAt]
+      properties:
+        id: { type: integer }
+        ticketId: { type: integer }
+        authorId: { type: integer }
+        text: { type: string }
+        createdAt: { type: string, format: date-time }
+    CommentFeed:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Comment' } }
+        nextCursor: { type: [integer, 'null'] }
+    CommentCreate:
+      type: object
+      required: [text]
+      additionalProperties: false
+      properties:
+        text: { type: string, minLength: 1, maxLength: 2000 }
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/Role' }
+    Stats:
+      type: object
+      required: [total, byStatus, byPriority]
+      properties:
+        total: { type: integer }
+        byStatus:
+          type: object
+          additionalProperties: { type: integer }
+        byPriority:
+          type: object
+          additionalProperties: { type: integer }
+    Problem:
+      type: object
+      description: Помилка за RFC 9457
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        requestId: { type: string }
+        errors:
+          type: array
+          description: Помилки окремих полів
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: { type: string }
+              message: { type: string }

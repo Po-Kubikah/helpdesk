@@ -1,0 +1,37 @@
+extends: ['spectral:oas']
+rules:
+  helpdesk-problem-json:
+    description: Помилки мають формат application/problem+json
+    severity: error
+    given: $.paths[*][*].responses[?(@property.match(/^[45]/))]
+    then:
+      field: content.application/problem+json
+      function: truthy
+  helpdesk-401:
+    description: Захищена операція описує відповідь 401
+    severity: error
+    given: $.paths[*][?(@.responses && !(@.security && @.security.length === 0))].responses
+    then:
+      field: '401'
+      function: truthy
+  helpdesk-404:
+    description: Операція з номером у шляху описує відповідь 404
+    severity: error
+    given: $.paths[?(@property.match(/\{/))][*].responses
+    then:
+      field: '404'
+      function: truthy
+  helpdesk-422:
+    description: Операція з тілом запиту описує відповідь 422
+    severity: error
+    given: $.paths[*][?(@.requestBody)].responses
+    then:
+      field: '422'
+      function: truthy
+  helpdesk-409:
+    description: Зміна стану описує відповідь 409
+    severity: error
+    given: $.paths[?(@property.match(/\/status$/))].post.responses
+    then:
+      field: '409'
+      function: truthy
