@@ -18,6 +18,9 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
+    // Guard глобальний, тож діє й на WebSocket. Там токен перевіряє шлюз
+    if (ctx.getType() !== 'http') return true;
+
     const isPublic = this.reflector.getAllAndOverride<boolean | undefined>(
       PUBLIC,
       [ctx.getHandler(), ctx.getClass()],

@@ -8,6 +8,7 @@ import {
 import { CLOCK, type Clock } from '../common/clock.js';
 import type { Page } from '../common/page.js';
 import { UsersService } from '../users/users.service.js';
+import { TicketEvents } from './ticket-events.js';
 import {
   type CreateTicketInput,
   newTicket,
@@ -27,6 +28,7 @@ export class TicketsService {
   constructor(
     private readonly tickets: TicketsRepository,
     private readonly users: UsersService,
+    private readonly events: TicketEvents,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -45,7 +47,9 @@ export class TicketsService {
   async update(id: number, input: UpdateTicketInput): Promise<Ticket> {
     await this.findOne(id);
     if (input.assigneeId) await this.checkAssignee(input.assigneeId);
-    return this.save(id, input);
+    const ticket = await this.save(id, input);
+    this.events.emitChanged(id);
+    return ticket;
   }
 
   async changeStatus(
@@ -70,11 +74,13 @@ export class TicketsService {
     if (!changed) {
       throw new ConflictException('Стан щойно змінив хтось інший');
     }
+    this.events.emitChanged(id);
     return changed;
   }
 
   async delete(id: number): Promise<void> {
     if (!(await this.tickets.delete(id))) this.found(id, undefined);
+    this.events.emitChanged(id);
   }
 
   private async save(

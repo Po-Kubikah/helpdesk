@@ -2,6 +2,7 @@
 
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { formatDate } from '@/lib/format';
+import { useTicketLive } from '@/lib/live';
 import { ticketQueries } from '@/lib/queries';
 import { priorityLabels } from '@/lib/ticket';
 import { StatusActions } from './StatusActions';
@@ -9,7 +10,10 @@ import { StatusBadge } from './StatusBadge';
 
 // Заявку вже поклав у кеш сервер, тому дані є з першої миті
 export function TicketDetails({ ticketId }: { ticketId: number }) {
-  const { data: ticket } = useSuspenseQuery(ticketQueries.detail(ticketId));
+  const { data: ticket, error } = useSuspenseQuery(
+    ticketQueries.detail(ticketId),
+  );
+  const isLive = useTicketLive(ticketId);
   return (
     <>
       <h1>{ticket.title}</h1>
@@ -21,6 +25,15 @@ export function TicketDetails({ ticketId }: { ticketId: number }) {
       </p>
       <p>{ticket.description ?? 'Опису немає.'}</p>
       <StatusActions ticket={ticket} />
+      {/* Дані вже показано, а оновити їх не вдалося: заявку могли видалити */}
+      {error && (
+        <p className="error" role="alert">
+          {error.message}
+        </p>
+      )}
+      <p className="meta" role="status">
+        {isLive ? 'Зміни з’являються самі.' : 'Встановлюємо зв’язок…'}
+      </p>
     </>
   );
 }

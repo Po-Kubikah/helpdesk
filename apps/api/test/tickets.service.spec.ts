@@ -8,17 +8,21 @@ import {
 import { plainToInstance } from 'class-transformer';
 import { UpdateTicketDto } from '../src/tickets/dto/update-ticket.dto.js';
 import { InMemoryTicketsRepository } from '../src/tickets/in-memory-tickets.repository.js';
+import { TicketEvents } from '../src/tickets/ticket-events.js';
 import { TicketsService } from '../src/tickets/tickets.service.js';
 import { usersStub } from './users.stub.js';
 
 mock.method(console, 'log', () => {});
 const clock = { now: () => new Date('2027-01-01T10:00:00Z') };
 let service: TicketsService;
+let events: TicketEvents;
 
 beforeEach(() => {
+  events = new TicketEvents();
   service = new TicketsService(
     new InMemoryTicketsRepository(),
     usersStub,
+    events,
     clock,
   );
 });
@@ -72,4 +76,12 @@ test('PATCH не стирає полів, яких немає в запиті', 
   const ticket = await service.update(1, dto);
   assert.equal(ticket.title, 'Нова назва');
   assert.equal(ticket.assigneeId, 2);
+});
+
+test('подія приходить лише після справжньої зміни', async () => {
+  const seen: number[] = [];
+  events.changed.subscribe((id) => seen.push(id));
+  await service.changeStatus(1, 'in_progress', 2);
+  await assert.rejects(service.changeStatus(1, 'open', 2), ConflictException);
+  assert.deepEqual(seen, [1]);
 });

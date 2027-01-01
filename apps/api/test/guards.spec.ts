@@ -28,6 +28,7 @@ function context(route: keyof Routes, req: object): ExecutionContext {
   return {
     getHandler: () =>
       Object.getOwnPropertyDescriptor(Routes.prototype, route)?.value as object,
+    getType: () => 'http',
     getClass: () => Routes,
     switchToHttp: () => ({ getRequest: () => req }),
   } as unknown as ExecutionContext;

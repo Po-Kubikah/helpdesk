@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
+import { TicketEvents } from '../tickets/ticket-events.js';
 import { TicketsService } from '../tickets/tickets.service.js';
 import type { Comment } from './comment.model.js';
 import {
@@ -13,6 +14,7 @@ export class CommentsService {
   constructor(
     private readonly comments: CommentsRepository,
     private readonly tickets: TicketsService,
+    private readonly events: TicketEvents,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
@@ -27,11 +29,13 @@ export class CommentsService {
     authorId: number,
   ): Promise<Comment> {
     await this.tickets.findOne(ticketId);
-    return this.comments.create({
+    const comment = await this.comments.create({
       ticketId,
       authorId,
       text,
       createdAt: this.clock.now().toISOString(),
     });
+    this.events.emitChanged(ticketId);
+    return comment;
   }
 }

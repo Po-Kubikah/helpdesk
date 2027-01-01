@@ -4,7 +4,7 @@ import type { components, paths } from './api-types';
 type Problem = components['schemas']['ProblemDto'];
 
 // Навчальний токен, не секрет. В уроці 54 його замінить справжній вхід
-const demoToken = 'teacher-token';
+export const demoToken = 'teacher-token';
 
 const TIMEOUT = 10_000;
 
