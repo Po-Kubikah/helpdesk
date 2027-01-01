@@ -24,7 +24,11 @@ export class InMemoryRepository<T extends Entity> implements Repository<T> {
   update(id: number, changes: Partial<Omit<T, 'id'>>): Promise<T | undefined> {
     const current = this.items.get(id);
     if (!current) return Promise.resolve(undefined);
-    const updated = { ...current, ...changes, id };
+    // Поле зі значенням undefined означає «не змінювати»
+    const defined = Object.fromEntries(
+      Object.entries(changes).filter(([, value]) => value !== undefined),
+    );
+    const updated = { ...current, ...defined, id };
     this.items.set(id, updated);
     return Promise.resolve(updated);
   }

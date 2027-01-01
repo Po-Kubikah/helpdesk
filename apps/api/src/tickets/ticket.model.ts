@@ -1,5 +1,9 @@
-export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
-export type Priority = 'low' | 'medium' | 'high' | 'critical';
+// Із масиву отримуємо і тип, і перелік для перевірки під час роботи
+export const STATUSES = ['open', 'in_progress', 'resolved', 'closed'] as const;
+export const PRIORITIES = ['low', 'medium', 'high', 'critical'] as const;
+
+export type TicketStatus = (typeof STATUSES)[number];
+export type Priority = (typeof PRIORITIES)[number];
 
 export interface Ticket {
   readonly id: number;

@@ -1,106 +1,66 @@
 {
   "info": {
     "name": "helpdesk",
-    "description": "Запити до служби підтримки. Спершу запустіть сервер: node demos/11_http/server.mjs",
+    "description": "Запити до helpdesk-api. Запускайте колекцію цілком: запити йдуть один за одним. Потрібен запущений сервер: npm run dev:api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "1. Список заявок",
+      "name": "Створити заявку",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Код 200', () => {",
-              "  pm.response.to.have.status(200);",
-              "});",
-              "pm.test('Є items і total', () => {",
-              "  const body = pm.response.json();",
-              "  pm.expect(body.items).to.be.an('array');",
-              "  pm.expect(body.total).to.equal(body.items.length);",
-              "});",
-              "pm.test('Є ETag', () => {",
-              "  pm.response.to.have.header('ETag');",
-              "});",
-              "pm.collectionVariables.set('etag', pm.response.headers.get('ETag'));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/tickets"
-      }
-    },
-    {
-      "name": "2. Той самий список ще раз",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Код 304 без тіла', () => {",
-              "  pm.response.to.have.status(304);",
-              "  pm.expect(pm.response.text()).to.equal('');",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "If-None-Match",
-            "value": "{{etag}}"
-          }
-        ],
-        "url": "{{baseUrl}}/tickets"
-      }
-    },
-    {
-      "name": "3. Одна заявка",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Код 200 і потрібний номер', () => {",
-              "  pm.response.to.have.status(200);",
-              "  pm.expect(pm.response.json().id).to.equal(1);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/tickets/1"
-      }
-    },
-    {
-      "name": "4. Нова заявка",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Код 201 і адреса заявки', () => {",
+              "pm.test('Код 201', () => {",
               "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Location веде до заявки', () => {",
               "  const { id } = pm.response.json();",
               "  pm.expect(pm.response.headers.get('Location')).to.match(",
               "    new RegExp(`/tickets/${id}$`),",
               "  );",
               "});",
-              "pm.test('Нова заявка відкрита', () => {",
-              "  pm.expect(pm.response.json().status).to.equal('open');",
+              "pm.collectionVariables.set('ticketId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/tickets",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Не друкує принтер\",\n  \"priority\": \"medium\",\n  \"tags\": [\n    \"техніка\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Створити без назви",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 422', () => {",
+              "  pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Названо поле title', () => {",
+              "  const fields = pm.response.json().errors.map((e) => e.field);",
+              "  pm.expect(fields).to.include('title');",
               "});"
             ]
           }
@@ -117,7 +77,7 @@
         "url": "{{baseUrl}}/tickets",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"title\": \"Не друкує принтер\"\n}",
+          "raw": "{\n  \"title\": \"  \",\n  \"priority\": \"medium\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -127,21 +87,55 @@
       }
     },
     {
-      "name": "5. Навмисна помилка: такої заявки немає",
+      "name": "Створити зі своїм станом",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Код 404', () => {",
-              "  pm.response.to.have.status(404);",
+              "pm.test('Код 422', () => {",
+              "  pm.response.to.have.status(422);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/tickets",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Тест\",\n  \"priority\": \"low\",\n  \"status\": \"closed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Список заявок",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 200', () => {",
+              "  pm.response.to.have.status(200);",
               "});",
-              "pm.test('Помилка у форматі problem+json', () => {",
-              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
-              "    'application/problem+json',",
-              "  );",
-              "  pm.expect(pm.response.json().status).to.equal(404);",
+              "pm.test('Сторінка має items і total', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.items.length).to.be.at.most(5);",
+              "  pm.expect(body.total).to.be.at.least(1);",
               "});"
             ]
           }
@@ -150,7 +144,326 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/tickets/999"
+        "url": "{{baseUrl}}/tickets?pageSize=5&sort=-createdAt"
+      }
+    },
+    {
+      "name": "Пошук",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Знайдено нову заявку', () => {",
+              "  const ids = pm.response.json().items.map((ticket) => ticket.id);",
+              "  pm.expect(ids).to.include(pm.collectionVariables.get('ticketId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets?q=%D0%BF%D1%80%D0%B8%D0%BD%D1%82%D0%B5%D1%80&priority=medium"
+      }
+    },
+    {
+      "name": "Одна заявка",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}"
+      }
+    },
+    {
+      "name": "Номер не число",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 400', () => {",
+              "  pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/abc"
+      }
+    },
+    {
+      "name": "Невідома заявка",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 404', () => {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/999999"
+      }
+    },
+    {
+      "name": "Змінити назву",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Назву змінено', () => {",
+              "  pm.expect(pm.response.json().title).to.equal('Принтер друкує смуги');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Принтер друкує смуги\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "open → resolved заборонено",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 409', () => {",
+              "  pm.response.to.have.status(409);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"resolved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "open → in_progress",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Додати коментар",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 201', () => {",
+              "  pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"Уже дивимося\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Коментарі",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Є доданий коментар', () => {",
+              "  const texts = pm.response.json().items.map((comment) => comment.text);",
+              "  pm.expect(texts).to.include('Уже дивимося');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/comments"
+      }
+    },
+    {
+      "name": "Поточний користувач",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me"
+      }
+    },
+    {
+      "name": "Видалити заявку",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 204', () => {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}"
+      }
+    },
+    {
+      "name": "Видаленої заявки немає",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 404', () => {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}"
       }
     }
   ],
@@ -160,7 +473,7 @@
       "value": "http://localhost:3000/api/v1"
     },
     {
-      "key": "etag",
+      "key": "ticketId",
       "value": ""
     }
   ]

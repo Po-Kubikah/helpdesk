@@ -12,8 +12,12 @@ const users: User[] = [
 
 @Injectable()
 export class UsersService {
+  find(id: number): User | undefined {
+    return users.find((user) => user.id === id);
+  }
+
   findOne(id: number): User {
-    const user = users.find((u) => u.id === id);
+    const user = this.find(id);
     if (!user) throw new NotFoundException(`Користувача ${id} не знайдено`);
     return user;
   }

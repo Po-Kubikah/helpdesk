@@ -21,3 +21,33 @@ Content-Type: application/json
 
 ### Поточний користувач: 200
 GET {{api}}/users/me
+
+### Зайве поле status: 422
+POST {{api}}/tickets
+Content-Type: application/json
+
+{ "title": "Тест", "priority": "low", "status": "closed" }
+
+### Фільтри й сортування: 200
+GET {{api}}/tickets?status=open&sort=-priority&pageSize=5
+
+### Змінити назву: 200
+PATCH {{api}}/tickets/1
+Content-Type: application/json
+
+{ "title": "Проєктор не вмикається" }
+
+### open → closed: 409
+POST {{api}}/tickets/1/status
+Content-Type: application/json
+
+{ "status": "closed" }
+
+### Коментар: 201
+POST {{api}}/tickets/1/comments
+Content-Type: application/json
+
+{ "text": "Перевірте кабель" }
+
+### Видалити: 204
+DELETE {{api}}/tickets/1
