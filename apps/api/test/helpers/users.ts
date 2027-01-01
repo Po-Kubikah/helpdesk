@@ -1,5 +1,5 @@
-import type { User } from '../src/users/user.model.js';
-import type { UsersService } from '../src/users/users.service.js';
+import type { User } from '../../src/users/user.model.js';
+import type { UsersService } from '../../src/users/users.service.js';
 
 export const users: User[] = [
   { id: 1, name: 'Олена', email: 'olena@example.com', role: 'student' },

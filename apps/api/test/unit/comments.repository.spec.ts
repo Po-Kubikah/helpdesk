@@ -1,8 +1,7 @@
-import assert from 'node:assert/strict';
-import { mock, test } from 'node:test';
-import { InMemoryCommentsRepository } from '../src/comments/in-memory-comments.repository.js';
+import { expect, test, vi } from 'vitest';
+import { InMemoryCommentsRepository } from '../../src/comments/in-memory-comments.repository.js';
 
-mock.method(console, 'log', () => {});
+vi.spyOn(console, 'log').mockImplementation(() => {});
 
 test('стрічка коментарів: курсор веде до кінця без повторів', async () => {
   const comments = new InMemoryCommentsRepository();
@@ -10,17 +9,11 @@ test('стрічка коментарів: курсор веде до кінця
     await comments.create({ ticketId, authorId: 1, text: 'т', createdAt: '' });
   }
   const first = await comments.findFeed(1, { limit: 2 });
-  assert.deepEqual(
-    first.items.map((c) => c.id),
-    [1, 2],
-  );
+  expect(first.items.map((c) => c.id)).toEqual([1, 2]);
   const second = await comments.findFeed(1, {
     limit: 2,
     cursor: first.nextCursor ?? undefined,
   });
-  assert.deepEqual(
-    second.items.map((c) => c.id),
-    [4],
-  );
-  assert.equal(second.nextCursor, null);
+  expect(second.items.map((c) => c.id)).toEqual([4]);
+  expect(second.nextCursor).toBeNull();
 });

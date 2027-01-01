@@ -1,16 +1,15 @@
-import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { expect, test } from 'vitest';
 import {
   buildOrderBy,
   buildWhere,
-} from '../src/tickets/tickets.prisma-query.js';
+} from '../../src/tickets/tickets.prisma-query.js';
 
 test('сортування завжди закінчується унікальним id', () => {
-  assert.deepEqual(buildOrderBy('-priority'), [
+  expect(buildOrderBy('-priority')).toEqual([
     { priority: 'desc' },
     { id: 'desc' },
   ]);
-  assert.deepEqual(buildOrderBy('createdAt'), [
+  expect(buildOrderBy('createdAt')).toEqual([
     { createdAt: 'asc' },
     { id: 'asc' },
   ]);
@@ -18,7 +17,7 @@ test('сортування завжди закінчується унікаль�
 
 test('знаки % і _ у пошуку не стають шаблоном', () => {
   const title = { contains: '100\\%', mode: 'insensitive' };
-  assert.deepEqual(buildWhere({ q: '100%' }).OR, [
+  expect(buildWhere({ q: '100%' }).OR).toEqual([
     { title },
     { description: title },
   ]);

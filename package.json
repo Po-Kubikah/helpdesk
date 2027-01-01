@@ -14,6 +14,8 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces --if-present",
+    "test:http": "npm run test:http -w apps/api",
+    "test:e2e": "npm run build && npm run test:e2e -w apps/web",
     "build": "npm run build --workspaces",
     "check:contract": "npm run openapi && spectral lint openapi/openapi.yaml openapi/generated.json --fail-severity=warn && node scripts/compare-contract.mjs",
     "dev:api": "npm run dev -w apps/api",
@@ -40,7 +42,8 @@
     "prisma@7.10.1": true,
     "@prisma/engines@7.10.1": true,
     "esbuild@0.28.2": true,
-    "argon2@0.45.3": true
+    "argon2@0.45.3": true,
+    "@swc/core@1.16.32": true
   },
   "overrides": {
     "openapi-typescript": {

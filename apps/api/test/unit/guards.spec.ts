@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict';
-import { before, test } from 'node:test';
+import { beforeAll, expect, test } from 'vitest';
 import {
   type ExecutionContext,
   ForbiddenException,
@@ -7,14 +6,14 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
-import { AuthGuard } from '../src/auth/auth.guard.js';
-import type { AuthService } from '../src/auth/auth.service.js';
-import { Public, RequirePerms } from '../src/auth/decorators.js';
-import { PermissionsGuard } from '../src/auth/permissions.guard.js';
-import { TokensService } from '../src/auth/tokens.service.js';
-import type { AppRequest } from '../src/common/http.js';
-import type { SecurityLog } from '../src/common/security-log.js';
-import { usersStub } from './users.stub.js';
+import { AuthGuard } from '../../src/auth/auth.guard.js';
+import type { AuthService } from '../../src/auth/auth.service.js';
+import { Public, RequirePerms } from '../../src/auth/decorators.js';
+import { PermissionsGuard } from '../../src/auth/permissions.guard.js';
+import { TokensService } from '../../src/auth/tokens.service.js';
+import type { AppRequest } from '../../src/common/http.js';
+import type { SecurityLog } from '../../src/common/security-log.js';
+import { usersStub } from '../helpers/users.js';
 
 class Routes {
   @RequirePerms('ticket:delete')
@@ -51,15 +50,14 @@ const auth = new AuthGuard(
 );
 
 let teacher: string;
-before(async () => {
+beforeAll(async () => {
   teacher = await tokens.signAccess(2);
 });
 
 test('PermissionsGuard: admin проходить, student отримує 403', () => {
   const as = (role: string) => context('adminOnly', { user: { role } });
-  assert.equal(permissions.canActivate(as('admin')), true);
-  assert.throws(
-    () => permissions.canActivate(as('student')),
+  expect(permissions.canActivate(as('admin'))).toBe(true);
+  expect(() => permissions.canActivate(as('student'))).toThrow(
     ForbiddenException,
   );
 });
@@ -73,13 +71,13 @@ test('AuthGuard: без токена або з чужим 401', async () => {
     `Bearer ${teacher.slice(0, -2)}`, // зіпсований підпис
   ]) {
     const ctx = context('closed', { headers: { authorization } });
-    await assert.rejects(auth.canActivate(ctx), UnauthorizedException);
+    await expect(auth.canActivate(ctx)).rejects.toThrow(UnauthorizedException);
   }
-  assert.equal(await auth.canActivate(context('open', { headers: {} })), true);
+  expect(await auth.canActivate(context('open', { headers: {} }))).toBe(true);
 });
 
 test('AuthGuard записує користувача в запит', async () => {
   const req = { headers: { authorization: `Bearer ${teacher}` } };
   await auth.canActivate(context('closed', req));
-  assert.equal((req as unknown as AppRequest).user?.role, 'teacher');
+  expect((req as unknown as AppRequest).user?.role).toBe('teacher');
 });

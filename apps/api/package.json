@@ -9,7 +9,10 @@
     "start": "node dist/main.js",
     "secret": "node -p \"crypto.randomBytes(32).toString('base64url')\"",
     "typecheck": "tsc --noEmit",
-    "test": "tsc --outDir dist-test && node --test \"dist-test/test/**/*.spec.js\"",
+    "test": "vitest run --project unit",
+    "test:http": "vitest run --project http",
+    "test:watch": "vitest --project unit",
+    "test:coverage": "vitest run --coverage",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
@@ -46,9 +49,16 @@
   },
   "devDependencies": {
     "@nestjs/cli": "12.1.0",
+    "@nestjs/testing": "12.8.0",
+    "@swc/core": "1.16.32",
     "@types/cookie-parser": "1.4.10",
     "@types/express": "5.0.6",
+    "@types/supertest": "7.2.1",
+    "@vitest/coverage-v8": "4.1.12",
     "prisma": "7.10.1",
-    "tsx": "4.23.18"
+    "supertest": "7.3.2",
+    "tsx": "4.23.18",
+    "unplugin-swc": "2.0.0",
+    "vitest": "4.1.12"
   }
 }

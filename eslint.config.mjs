@@ -7,7 +7,6 @@ export default defineConfig(
   {
     ignores: [
       '**/dist/**',
-      '**/dist-test/**',
       '**/generated/**',
       '**/.next/**',
       '**/next-env.d.ts',
@@ -18,20 +17,6 @@ export default defineConfig(
     extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },
     rules: { eqeqeq: 'error' },
-  },
-  {
-    // test() з node:test повертає Promise, але чекати на нього не потрібно
-    files: ['apps/api/test/**/*.ts'],
-    rules: {
-      '@typescript-eslint/no-floating-promises': [
-        'error',
-        {
-          allowForKnownSafeCalls: [
-            { from: 'package', package: 'node:test', name: 'test' },
-          ],
-        },
-      ],
-    },
   },
   {
     files: ['demos/**/*.mjs', 'scripts/**/*.mjs'],
