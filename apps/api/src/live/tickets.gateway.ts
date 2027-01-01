@@ -61,19 +61,19 @@ export class TicketsGateway implements OnGatewayInit, OnGatewayConnection {
     @ConnectedSocket() socket: LiveSocket,
     @MessageBody() ticketId: unknown,
   ): Promise<{ ok: boolean }> {
-    if (!isId(ticketId) || !(await this.exists(ticketId))) {
+    if (!isId(ticketId) || !(await this.canRead(ticketId, socket.data.user))) {
       return { ok: false };
     }
     await socket.join(room(ticketId));
     return { ok: true };
   }
 
-  private async exists(ticketId: number): Promise<boolean> {
+  private async canRead(ticketId: number, user: User): Promise<boolean> {
     try {
-      await this.tickets.findOne(ticketId);
+      await this.tickets.findOne(ticketId, user);
       return true;
     } catch {
-      return false; // заявки немає
+      return false; // заявки немає або вона чужа
     }
   }
 

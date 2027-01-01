@@ -12,7 +12,8 @@ export function buildWhere(
     mode: 'insensitive' as const,
   };
   return {
-    status: query.status, // undefined: умову пропущено
+    authorId: query.authorId, // undefined: умову пропущено
+    status: query.status,
     priority: query.priority,
     ...(query.tag && { tags: { some: { tag: { name: query.tag } } } }),
     ...(text && { OR: [{ title: text }, { description: text }] }),

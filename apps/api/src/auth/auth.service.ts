@@ -3,6 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { SecurityLog } from '../common/security-log.js';
 import type { User } from '../users/user.model.js';
 import { UsersService } from '../users/users.service.js';
 import type { LoginDto } from './dto/login.dto.js';
@@ -24,6 +25,7 @@ export class AuthService {
     private readonly tokens: TokensService,
     private readonly sessions: SessionsService,
     private readonly attempts: LoginAttempts,
+    private readonly security: SecurityLog,
   ) {}
 
   async register({ name, email, password }: RegisterDto): Promise<User> {
@@ -34,10 +36,12 @@ export class AuthService {
   async login({ email, password }: LoginDto): Promise<Session> {
     // Рахуємо до перевірки, інакше паралельні спроби обійшли б обмеження
     if ((await this.attempts.add(email)) > MAX_ATTEMPTS) {
+      this.security.record('login-blocked', {});
       throw new HttpException('Забагато спроб. Спробуйте за 15 хвилин', 429);
     }
     const user = await this.users.findByEmail(email);
     if (!(await checkPassword(user?.passwordHash, password)) || !user) {
+      this.security.record('login-failed', { userId: user?.id });
       // Не уточнюємо, що саме хибне: це підказка для того, хто підбирає
       throw new UnauthorizedException('Неправильна пошта або пароль');
     }

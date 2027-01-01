@@ -9,14 +9,15 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { AuthGuard } from '../src/auth/auth.guard.js';
 import type { AuthService } from '../src/auth/auth.service.js';
-import { Public, Roles } from '../src/auth/decorators.js';
-import { RolesGuard } from '../src/auth/roles.guard.js';
+import { Public, RequirePerms } from '../src/auth/decorators.js';
+import { PermissionsGuard } from '../src/auth/permissions.guard.js';
 import { TokensService } from '../src/auth/tokens.service.js';
 import type { AppRequest } from '../src/common/http.js';
+import type { SecurityLog } from '../src/common/security-log.js';
 import { usersStub } from './users.stub.js';
 
 class Routes {
-  @Roles('admin')
+  @RequirePerms('ticket:delete')
   adminOnly() {}
 
   @Public()
@@ -37,7 +38,9 @@ function context(route: keyof Routes, req: object): ExecutionContext {
 }
 
 const reflector = new Reflector();
-const roles = new RolesGuard(reflector);
+const permissions = new PermissionsGuard(reflector, {
+  record: () => {},
+} as unknown as SecurityLog);
 const tokens = new TokensService(new JwtService({ secret: 'x'.repeat(32) }));
 const auth = new AuthGuard(
   {
@@ -52,10 +55,13 @@ before(async () => {
   teacher = await tokens.signAccess(2);
 });
 
-test('RolesGuard: admin проходить, student отримує 403', () => {
+test('PermissionsGuard: admin проходить, student отримує 403', () => {
   const as = (role: string) => context('adminOnly', { user: { role } });
-  assert.equal(roles.canActivate(as('admin')), true);
-  assert.throws(() => roles.canActivate(as('student')), ForbiddenException);
+  assert.equal(permissions.canActivate(as('admin')), true);
+  assert.throws(
+    () => permissions.canActivate(as('student')),
+    ForbiddenException,
+  );
 });
 
 test('AuthGuard: без токена або з чужим 401', async () => {

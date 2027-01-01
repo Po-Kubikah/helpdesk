@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { TicketEvents } from '../tickets/ticket-events.js';
 import { TicketsService } from '../tickets/tickets.service.js';
+import type { User } from '../users/user.model.js';
 import type { Comment } from './comment.model.js';
 import {
   type CommentFeed,
@@ -18,20 +19,20 @@ export class CommentsService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  async findFeed(ticketId: number, query: CommentsQuery): Promise<CommentFeed> {
-    await this.tickets.findOne(ticketId); // 404, якщо заявки немає
+  async findFeed(
+    ticketId: number,
+    query: CommentsQuery,
+    user: User,
+  ): Promise<CommentFeed> {
+    await this.tickets.findOne(ticketId, user); // 404, якщо немає або чужа
     return this.comments.findFeed(ticketId, query);
   }
 
-  async create(
-    ticketId: number,
-    text: string,
-    authorId: number,
-  ): Promise<Comment> {
-    await this.tickets.findOne(ticketId);
+  async create(ticketId: number, text: string, author: User): Promise<Comment> {
+    await this.tickets.findOne(ticketId, author);
     const comment = await this.comments.create({
       ticketId,
-      authorId,
+      authorId: author.id,
       text,
       createdAt: this.clock.now().toISOString(),
     });

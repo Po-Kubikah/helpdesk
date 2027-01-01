@@ -84,11 +84,11 @@ export class PrismaTicketsRepository implements TicketsRepository {
 
   // Стан і коментар змінюються разом або не змінюються зовсім
   changeStatus(change: StatusChange): Promise<Ticket | undefined> {
-    const { id, from, to, userId, at } = change;
+    const { id, from, to, assigneeId, userId, at } = change;
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.ticket.updateMany({
         where: { id, status: from }, // хтось міг змінити стан раніше за нас
-        data: { status: to, updatedAt: at },
+        data: { status: to, assigneeId, updatedAt: at },
       });
       if (count === 0) return undefined;
       await tx.comment.create({

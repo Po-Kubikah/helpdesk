@@ -1,12 +1,25 @@
-import { api } from '@/lib/api';
+import Link from 'next/link';
+import { requireUser } from '@/lib/user';
+
+const roleLabels = {
+  student: 'студент',
+  teacher: 'викладач',
+  admin: 'адміністратор',
+};
 
 export async function UserMenu() {
-  const { data: user } = await api.GET('/users/me');
-  if (!user) return null;
+  const user = await requireUser();
   return (
-    <form method="post" action="/api/logout" className="user-menu">
-      <span>{user.name}</span>
-      <button type="submit">Вийти</button>
-    </form>
+    <>
+      {user.permissions.includes('stats:read') && (
+        <Link href="/admin">Підсумки</Link>
+      )}
+      <form method="post" action="/api/logout" className="user-menu">
+        <span>
+          {user.name}, {roleLabels[user.role]}
+        </span>
+        <button type="submit">Вийти</button>
+      </form>
+    </>
   );
 }

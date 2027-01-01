@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { CLOCK, type Clock } from '../common/clock.js';
+import { SecurityLog } from '../common/security-log.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 const SESSION_DAYS = 7;
@@ -18,11 +19,10 @@ const sha256 = (token: string) =>
 
 @Injectable()
 export class SessionsService {
-  private readonly logger = new Logger('Sessions');
-
   constructor(
     private readonly prisma: PrismaService,
     @Inject(CLOCK) private readonly clock: Clock,
+    private readonly security: SecurityLog,
   ) {}
 
   async start(userId: number): Promise<IssuedRefresh> {
@@ -57,7 +57,7 @@ export class SessionsService {
         where: { familyId: row.familyId, revokedAt: null },
         data: { revokedAt: now },
       });
-      this.logger.warn(`Повторний refresh-токен, користувач ${row.userId}`);
+      this.security.record('refresh-reused', { userId: row.userId });
       return undefined;
     });
   }

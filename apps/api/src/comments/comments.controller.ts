@@ -31,8 +31,9 @@ export class CommentsController {
   listComments(
     @Param('ticketId', ParseIdPipe) ticketId: number,
     @Query() query: CommentsQueryDto,
+    @CurrentUser() user: User,
   ): Promise<CommentFeed> {
-    return this.comments.findFeed(ticketId, query);
+    return this.comments.findFeed(ticketId, query, user);
   }
 
   @Post()
@@ -47,6 +48,6 @@ export class CommentsController {
     @Body() dto: CreateCommentDto,
     @CurrentUser() user: User,
   ): Promise<Comment> {
-    return this.comments.create(ticketId, dto.text, user.id);
+    return this.comments.create(ticketId, dto.text, user);
   }
 }

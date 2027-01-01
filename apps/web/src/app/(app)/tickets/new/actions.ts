@@ -8,6 +8,7 @@ import {
   type FieldName,
   toFieldErrors,
 } from '@/lib/schemas/ticket';
+import { requireUser } from '@/lib/user';
 
 export interface FormState {
   errors: FieldErrors;
@@ -24,6 +25,8 @@ export async function createTicket(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
+  // Серверна дія це відкрита адреса: її викличуть і без нашої сторінки
+  await requireUser();
   const values = {
     title: text(form, 'title'),
     description: text(form, 'description'),

@@ -9,6 +9,7 @@ import type { StatusChange, TicketsRepository } from './tickets.repository.js';
 function matches(ticket: Ticket, query: TicketsQuery): boolean {
   const text = `${ticket.title}\n${ticket.description ?? ''}`.toLowerCase();
   return (
+    (query.authorId === undefined || ticket.authorId === query.authorId) &&
     (!query.status || ticket.status === query.status) &&
     (!query.priority || ticket.priority === query.priority) &&
     (!query.tag || ticket.tags.includes(query.tag)) &&
@@ -49,11 +50,12 @@ export class InMemoryTicketsRepository
     id,
     from,
     to,
+    assigneeId,
     at,
   }: StatusChange): Promise<Ticket | undefined> {
     const ticket = await this.findById(id);
     if (ticket?.status !== from) return undefined;
-    return this.update(id, { status: to, updatedAt: at });
+    return this.update(id, { status: to, assigneeId, updatedAt: at });
   }
 
   async findPage(query: TicketsQuery): Promise<Page<Ticket>> {

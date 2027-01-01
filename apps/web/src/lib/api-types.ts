@@ -113,7 +113,7 @@ export interface paths {
         };
         /**
          * Поточний користувач
-         * @description Користувач, якому належить токен.
+         * @description Користувач, якому належить токен, і його права.
          */
         get: operations["getCurrentUser"];
         put?: never;
@@ -133,7 +133,7 @@ export interface paths {
         };
         /**
          * Сторінка заявок
-         * @description Фільтри можна поєднувати.
+         * @description Студент бачить лише свої заявки. Фільтри можна поєднувати.
          */
         get: operations["listTickets"];
         put?: never;
@@ -157,7 +157,7 @@ export interface paths {
         };
         /**
          * Одна заявка
-         * @description Повертає заявку за номером.
+         * @description Чужа заявка для студента не існує: 404.
          */
         get: operations["getTicket"];
         put?: never;
@@ -171,7 +171,7 @@ export interface paths {
         head?: never;
         /**
          * Змінити поля заявки
-         * @description Змінює лише передані поля.
+         * @description Змінює лише передані поля. Автор може, доки заявка відкрита.
          */
         patch: operations["updateTicket"];
         trace?: never;
@@ -187,7 +187,7 @@ export interface paths {
         put?: never;
         /**
          * Змінити стан заявки
-         * @description Окрема дія, бо не кожен перехід дозволено.
+         * @description Хто взяв вільну заявку в роботу, стає її виконавцем.
          */
         post: operations["changeTicketStatus"];
         delete?: never;
@@ -286,6 +286,15 @@ export interface components {
         };
         LiveTokenEntity: {
             token: string;
+        };
+        /** @enum {string} */
+        Permission: "ticket:read-any" | "ticket:edit-any" | "ticket:assign" | "ticket:change-status" | "ticket:change-any-status" | "ticket:delete" | "stats:read";
+        ProfileEntity: {
+            role: components["schemas"]["Role"];
+            permissions: components["schemas"]["Permission"][];
+            id: number;
+            name: string;
+            email: string;
         };
         /** @enum {string} */
         TicketStatus: "open" | "in_progress" | "resolved" | "closed";
@@ -563,7 +572,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserEntity"];
+                    "application/json": components["schemas"]["ProfileEntity"];
                 };
             };
             /** @description Вхід не підтверджено */
@@ -1075,6 +1084,15 @@ export interface operations {
             };
             /** @description Вхід не підтверджено */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+            /** @description Користувачеві бракує прав */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

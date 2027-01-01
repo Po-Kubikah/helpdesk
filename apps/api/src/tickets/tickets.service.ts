@@ -1,12 +1,16 @@
 import {
   ConflictException,
+  ForbiddenException,
   Inject,
   Injectable,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
+import { can } from '../auth/permissions.js';
 import { CLOCK, type Clock } from '../common/clock.js';
 import type { Page } from '../common/page.js';
+import { SecurityLog } from '../common/security-log.js';
+import type { User } from '../users/user.model.js';
 import { UsersService } from '../users/users.service.js';
 import { TicketEvents } from './ticket-events.js';
 import {
@@ -20,6 +24,7 @@ import {
   type Ticket,
   type TicketStatus,
 } from './ticket.model.js';
+import { canChangeStatus, canEdit, canRead } from './ticket.policy.js';
 import type { TicketsQuery } from './tickets.query.js';
 import { TicketsRepository } from './tickets.repository.js';
 
@@ -29,23 +34,36 @@ export class TicketsService {
     private readonly tickets: TicketsRepository,
     private readonly users: UsersService,
     private readonly events: TicketEvents,
+    private readonly security: SecurityLog,
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  findPage(query: TicketsQuery): Promise<Page<Ticket>> {
-    return this.tickets.findPage(query);
+  findPage(query: TicketsQuery, user: User): Promise<Page<Ticket>> {
+    const authorId = can(user, 'ticket:read-any') ? undefined : user.id;
+    return this.tickets.findPage({ ...query, authorId });
   }
 
-  async findOne(id: number): Promise<Ticket> {
-    return this.found(id, await this.tickets.findById(id));
+  async findOne(id: number, user: User): Promise<Ticket> {
+    const ticket = this.found(id, await this.tickets.findById(id));
+    if (canRead(user, ticket)) return ticket;
+    this.security.record('foreign-ticket', { userId: user.id, ticketId: id });
+    // Така сама відповідь, як для неіснуючої: 403 підтвердила б, що вона є
+    return this.found(id, undefined);
   }
 
   create(input: CreateTicketInput, authorId: number): Promise<Ticket> {
     return this.tickets.create(newTicket(input, authorId, this.clock.now()));
   }
 
-  async update(id: number, input: UpdateTicketInput): Promise<Ticket> {
-    await this.findOne(id);
+  async update(
+    id: number,
+    input: UpdateTicketInput,
+    user: User,
+  ): Promise<Ticket> {
+    const current = await this.findOne(id, user);
+    if (!canEdit(user, current, input)) {
+      throw new ForbiddenException('Цю заявку ви змінити не можете');
+    }
     if (input.assigneeId) await this.checkAssignee(input.assigneeId);
     const ticket = await this.save(id, input);
     this.events.emitChanged(id);
@@ -55,9 +73,12 @@ export class TicketsService {
   async changeStatus(
     id: number,
     status: TicketStatus,
-    userId: number,
+    user: User,
   ): Promise<Ticket> {
-    const ticket = await this.findOne(id);
+    const ticket = await this.findOne(id, user);
+    if (!canChangeStatus(user, ticket)) {
+      throw new ForbiddenException('Заявку веде інший виконавець');
+    }
     if (!canTransition(ticket.status, status)) {
       throw new ConflictException({
         message: `Перехід ${ticket.status} → ${status} заборонено`,
@@ -68,7 +89,8 @@ export class TicketsService {
       id,
       from: ticket.status,
       to: status,
-      userId,
+      assigneeId: ticket.assigneeId ?? user.id, // узяв вільну: вона твоя
+      userId: user.id,
       at: this.clock.now().toISOString(),
     });
     if (!changed) {

@@ -16,4 +16,5 @@ export interface TicketsQuery {
   tag?: string;
   q?: string;
   sort: TicketSort;
+  authorId?: number; // ставить сервіс, а не клієнт
 }

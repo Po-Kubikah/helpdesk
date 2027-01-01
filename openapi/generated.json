@@ -233,7 +233,7 @@
     },
     "/users/me": {
       "get": {
-        "description": "Користувач, якому належить токен.",
+        "description": "Користувач, якому належить токен, і його права.",
         "operationId": "getCurrentUser",
         "parameters": [],
         "responses": {
@@ -242,7 +242,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserEntity"
+                  "$ref": "#/components/schemas/ProfileEntity"
                 }
               }
             }
@@ -266,7 +266,7 @@
     },
     "/tickets": {
       "get": {
-        "description": "Фільтри можна поєднувати.",
+        "description": "Студент бачить лише свої заявки. Фільтри можна поєднувати.",
         "operationId": "listTickets",
         "parameters": [
           {
@@ -449,7 +449,7 @@
     },
     "/tickets/{ticketId}": {
       "get": {
-        "description": "Повертає заявку за номером.",
+        "description": "Чужа заявка для студента не існує: 404.",
         "operationId": "getTicket",
         "parameters": [
           {
@@ -509,7 +509,7 @@
         ]
       },
       "patch": {
-        "description": "Змінює лише передані поля.",
+        "description": "Змінює лише передані поля. Автор може, доки заявка відкрита.",
         "operationId": "updateTicket",
         "parameters": [
           {
@@ -664,7 +664,7 @@
     },
     "/tickets/{ticketId}/status": {
       "post": {
-        "description": "Окрема дія, бо не кожен перехід дозволено.",
+        "description": "Хто взяв вільну заявку в роботу, стає її виконавцем.",
         "operationId": "changeTicketStatus",
         "parameters": [
           {
@@ -961,6 +961,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Користувачеві бракує прав",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
           }
         },
         "summary": "Кількість заявок за станом і пріоритетом",
@@ -1173,6 +1183,52 @@
         },
         "required": [
           "token"
+        ]
+      },
+      "Permission": {
+        "type": "string",
+        "enum": [
+          "ticket:read-any",
+          "ticket:edit-any",
+          "ticket:assign",
+          "ticket:change-status",
+          "ticket:change-any-status",
+          "ticket:delete",
+          "stats:read"
+        ]
+      },
+      "ProfileEntity": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              }
+            ]
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Permission"
+            }
+          },
+          "id": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "permissions",
+          "id",
+          "name",
+          "email"
         ]
       },
       "TicketStatus": {

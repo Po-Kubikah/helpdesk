@@ -122,7 +122,7 @@ paths:
       operationId: listTickets
       tags: [tickets]
       summary: Сторінка заявок
-      description: Фільтри можна поєднувати. Без параметрів повертає найновіші заявки.
+      description: Студент бачить лише свої заявки. Без параметрів повертає найновіші.
       parameters:
         - {
             name: page,
@@ -199,7 +199,7 @@ paths:
       operationId: getTicket
       tags: [tickets]
       summary: Одна заявка
-      description: Повертає заявку за номером.
+      description: 'Чужа заявка для студента не існує: 404.'
       responses:
         '200':
           description: Заявка
@@ -213,7 +213,7 @@ paths:
       operationId: updateTicket
       tags: [tickets]
       summary: Змінити поля заявки
-      description: Змінює лише передані поля. Стан так змінити не можна.
+      description: Змінює лише передані поля. Автор може, доки заявка відкрита. Стан так змінити не можна.
       requestBody:
         required: true
         content:
@@ -250,7 +250,7 @@ paths:
       operationId: changeTicketStatus
       tags: [tickets]
       summary: Змінити стан заявки
-      description: Окрема дія, бо не кожен перехід дозволено. Із closed переходів немає.
+      description: Хто взяв вільну заявку в роботу, стає її виконавцем. Із closed переходів немає.
       requestBody:
         required: true
         content:
@@ -325,13 +325,13 @@ paths:
       operationId: getCurrentUser
       tags: [users]
       summary: Поточний користувач
-      description: Користувач, якому належить токен.
+      description: Користувач, якому належить токен, і його права.
       responses:
         '200':
           description: Користувач
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/User' }
+              schema: { $ref: '#/components/schemas/Profile' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
   /stats:
@@ -347,6 +347,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Stats' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
 components:
   securitySchemes:
@@ -520,6 +521,25 @@ components:
         name: { type: string }
         email: { type: string, format: email }
         role: { $ref: '#/components/schemas/Role' }
+    Permission:
+      type: string
+      enum:
+        - ticket:read-any
+        - ticket:edit-any
+        - ticket:assign
+        - ticket:change-status
+        - ticket:change-any-status
+        - ticket:delete
+        - stats:read
+    Profile:
+      allOf:
+        - $ref: '#/components/schemas/User'
+        - type: object
+          required: [permissions]
+          properties:
+            permissions:
+              type: array
+              items: { $ref: '#/components/schemas/Permission' }
     Stats:
       type: object
       required: [total, byStatus, byPriority]

@@ -8,6 +8,7 @@ import { TicketDetails } from '@/components/TicketDetails';
 import { ApiError } from '@/lib/api';
 import { ticketQueries } from '@/lib/queries';
 import { getQueryClient } from '@/lib/query-client';
+import { requireUser } from '@/lib/user';
 
 // params у Next.js 16 це Promise, тому без await не обійтися
 type Props = { params: Promise<{ ticketId: string }> };
@@ -33,13 +34,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TicketPage({ params }: Props) {
+  const user = await requireUser();
   const { ticket, client } = await loadTicket((await params).ticketId);
   return (
     <HydrationBoundary state={dehydrate(client)}>
       <p>
         <Link href="/tickets">До списку заявок</Link>
       </p>
-      <TicketDetails ticketId={ticket.id} />
+      <TicketDetails ticketId={ticket.id} user={user} />
       <Comments ticketId={ticket.id} />
     </HydrationBoundary>
   );

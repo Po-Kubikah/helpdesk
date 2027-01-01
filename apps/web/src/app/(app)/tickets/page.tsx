@@ -3,18 +3,19 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/Skeleton';
-import { StatsPanel } from '@/components/StatsPanel';
 import { TicketFilters } from '@/components/TicketFilters';
 import { TicketList } from '@/components/TicketList';
 import { filtersSchema, ticketsHref } from '@/lib/filters';
 import { ticketQueries } from '@/lib/queries';
 import { getQueryClient } from '@/lib/query-client';
+import { requireUser } from '@/lib/user';
 
 export const metadata: Metadata = { title: 'Заявки' };
 
 type Props = { searchParams: Promise<Record<string, string | string[]>> };
 
 async function Tickets({ searchParams }: Props) {
+  await requireUser();
   const filters = filtersSchema.parse(await searchParams);
   // Сервер наповнює кеш, браузер отримує його разом зі сторінкою.
   // fetchQuery, а не prefetchQuery: помилка має дійти до error.tsx
@@ -32,9 +33,6 @@ export default function TicketsPage({ searchParams }: Props) {
   return (
     <>
       <h1>Заявки</h1>
-      <Suspense fallback={<Skeleton rows={1} label="Рахуємо заявки" />}>
-        <StatsPanel />
-      </Suspense>
       <div className="actions">
         <Link href="/tickets/new">Нова заявка</Link>
         <a href="/api/export">Завантажити CSV</a>

@@ -6,6 +6,7 @@ export interface StatusChange {
   id: number;
   from: TicketStatus;
   to: TicketStatus;
+  assigneeId: number;
   userId: number; // хто змінює
   at: string;
 }
