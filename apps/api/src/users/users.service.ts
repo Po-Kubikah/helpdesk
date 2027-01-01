@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
 import type { User } from './user.model.js';
-
-const users: User[] = [
-  { id: 1, name: 'Олена', email: 'olena@example.com', role: 'student' },
-  { id: 2, name: 'Андрій', email: 'andrii@example.com', role: 'teacher' },
-  { id: 3, name: 'Марія', email: 'mariia@example.com', role: 'admin' },
-];
 
 @Injectable()
 export class UsersService {
-  find(id: number): User | undefined {
-    return users.find((user) => user.id === id);
+  constructor(private readonly prisma: PrismaService) {}
+
+  async find(id: number): Promise<User | undefined> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { id: true, name: true, email: true, role: true },
+    });
+    return user ?? undefined;
   }
 }

@@ -1,6 +1,14 @@
 import type { Page } from '../common/page.js';
-import type { Ticket } from './ticket.model.js';
+import type { Ticket, TicketStatus } from './ticket.model.js';
 import type { TicketsQuery } from './tickets.query.js';
+
+export interface StatusChange {
+  id: number;
+  from: TicketStatus;
+  to: TicketStatus;
+  userId: number; // хто змінює
+  at: string;
+}
 
 // Що сервісу потрібно від сховища. Де лежать дані, сервіс не знає
 export abstract class TicketsRepository {
@@ -11,5 +19,7 @@ export abstract class TicketsRepository {
     id: number,
     changes: Partial<Omit<Ticket, 'id'>>,
   ): Promise<Ticket | undefined>;
+  // undefined: заявка вже не в стані from
+  abstract changeStatus(change: StatusChange): Promise<Ticket | undefined>;
   abstract delete(id: number): Promise<boolean>;
 }

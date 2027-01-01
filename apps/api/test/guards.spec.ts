@@ -11,7 +11,7 @@ import { AuthService } from '../src/auth/auth.service.js';
 import { Public, Roles } from '../src/auth/decorators.js';
 import { RolesGuard } from '../src/auth/roles.guard.js';
 import type { AppRequest } from '../src/common/http.js';
-import { UsersService } from '../src/users/users.service.js';
+import { usersStub } from './users.stub.js';
 
 class Routes {
   @Roles('admin')
@@ -35,7 +35,7 @@ function context(route: keyof Routes, req: object): ExecutionContext {
 
 const reflector = new Reflector();
 const roles = new RolesGuard(reflector);
-const auth = new AuthGuard(new AuthService(new UsersService()), reflector);
+const auth = new AuthGuard(new AuthService(usersStub), reflector);
 
 test('RolesGuard: admin проходить, student отримує 403', () => {
   const as = (role: string) => context('adminOnly', { user: { role } });
@@ -43,20 +43,20 @@ test('RolesGuard: admin проходить, student отримує 403', () => {
   assert.throws(() => roles.canActivate(as('student')), ForbiddenException);
 });
 
-test('AuthGuard: без токена або з чужим 401', () => {
+test('AuthGuard: без токена або з чужим 401', async () => {
   for (const authorization of [
     undefined,
     'Bearer nope',
     'Basic student-token',
   ]) {
     const ctx = context('closed', { headers: { authorization } });
-    assert.throws(() => auth.canActivate(ctx), UnauthorizedException);
+    await assert.rejects(auth.canActivate(ctx), UnauthorizedException);
   }
-  assert.equal(auth.canActivate(context('open', { headers: {} })), true);
+  assert.equal(await auth.canActivate(context('open', { headers: {} })), true);
 });
 
-test('AuthGuard записує користувача в запит', () => {
+test('AuthGuard записує користувача в запит', async () => {
   const req = { headers: { authorization: 'Bearer teacher-token' } };
-  auth.canActivate(context('closed', req));
+  await auth.canActivate(context('closed', req));
   assert.equal((req as unknown as AppRequest).user?.role, 'teacher');
 });

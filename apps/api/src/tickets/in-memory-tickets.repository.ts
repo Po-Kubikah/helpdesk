@@ -4,7 +4,7 @@ import type { Page } from '../common/page.js';
 import { newTicket } from './ticket.inputs.js';
 import { PRIORITIES, type Ticket } from './ticket.model.js';
 import type { TicketSort, TicketsQuery } from './tickets.query.js';
-import type { TicketsRepository } from './tickets.repository.js';
+import type { StatusChange, TicketsRepository } from './tickets.repository.js';
 
 function matches(ticket: Ticket, query: TicketsQuery): boolean {
   const text = `${ticket.title}\n${ticket.description ?? ''}`.toLowerCase();
@@ -42,6 +42,18 @@ export class InMemoryTicketsRepository
         new Date(),
       ),
     );
+  }
+
+  // Для тестів: службовий коментар пише лише PrismaTicketsRepository
+  async changeStatus({
+    id,
+    from,
+    to,
+    at,
+  }: StatusChange): Promise<Ticket | undefined> {
+    const ticket = await this.findById(id);
+    if (ticket?.status !== from) return undefined;
+    return this.update(id, { status: to, updatedAt: at });
   }
 
   async findPage(query: TicketsQuery): Promise<Page<Ticket>> {

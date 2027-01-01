@@ -705,6 +705,39 @@
           "comments"
         ]
       }
+    },
+    "/stats": {
+      "get": {
+        "description": "Лише числа, без даних заявок.",
+        "operationId": "getStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Підсумки",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsEntity"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Немає токена або він недійсний",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Кількість заявок за станом і пріоритетом",
+        "tags": [
+          "stats"
+        ]
+      }
     }
   },
   "info": {
@@ -728,6 +761,10 @@
     {
       "name": "users",
       "description": "Користувачі"
+    },
+    {
+      "name": "stats",
+      "description": "Підсумки для адміністратора"
     }
   ],
   "servers": [
@@ -1085,6 +1122,31 @@
         },
         "required": [
           "text"
+        ]
+      },
+      "StatsEntity": {
+        "type": "object",
+        "properties": {
+          "byStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "byPriority": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "byStatus",
+          "byPriority",
+          "total"
         ]
       }
     }

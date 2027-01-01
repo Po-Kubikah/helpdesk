@@ -13,7 +13,7 @@ const demoTokens: Record<string, number | undefined> = {
 export class AuthService {
   constructor(private readonly users: UsersService) {}
 
-  verify(token: string): User | undefined {
+  async verify(token: string): Promise<User | undefined> {
     const id = Object.hasOwn(demoTokens, token) ? demoTokens[token] : undefined;
     return id === undefined ? undefined : this.users.find(id);
   }

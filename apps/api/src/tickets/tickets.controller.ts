@@ -120,7 +120,8 @@ export class TicketsController {
   changeTicketStatus(
     @Param('ticketId', ParseIdPipe) id: number,
     @Body() dto: ChangeStatusDto,
+    @CurrentUser() user: User,
   ): Promise<Ticket> {
-    return this.tickets.changeStatus(id, dto.status);
+    return this.tickets.changeStatus(id, dto.status, user.id);
   }
 }

@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { fromPrisma } from '../prisma/prisma-errors.js';
 import { type AppRequest, ensureRequestId } from './http.js';
 
 interface Described {
@@ -51,7 +52,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const req = host.switchToHttp().getRequest<AppRequest>();
     const res = host.switchToHttp().getResponse<Response>();
     const requestId = ensureRequestId(req, res);
-    const { status, detail, extra } = describe(exception);
+    const { status, detail, extra } = describe(fromPrisma(exception));
 
     // Клієнтові мінімум подробиць, журналові всі
     const line = `${req.method} ${req.originalUrl} → ${status} [${requestId}]`;

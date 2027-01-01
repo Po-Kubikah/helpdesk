@@ -4,37 +4,32 @@
 
 ## Запуск
 
-Потрібен Node.js 24.
+Потрібні Node.js 24 і Docker.
 
 ```
 npm ci
+cp apps/api/.env.example apps/api/.env
+npm run db:up
+npm run db:deploy -w apps/api
+npm run db:seed -w apps/api
 npm run dev:api
 ```
 
 Сервер відповідає на http://localhost:3000/api/v1. Документація: http://localhost:3000/docs. Готові запити: `apps/api/requests.http`. Навчальні токени: `student-token`, `teacher-token`, `admin-token`.
 
-## База даних
-
-Потрібен Docker.
-
-```
-cp apps/api/.env.example apps/api/.env
-npm run db:up
-npm run db:deploy -w apps/api
-npm run db:seed -w apps/api
-```
+## Команди для бази
 
 | Команда з `-w apps/api`   | Що робить                                    |
 | ------------------------- | -------------------------------------------- |
 | `npm run db:migrate`      | створює міграцію після зміни `schema.prisma` |
 | `npm run db:reset`        | стирає всі дані й накочує міграції заново    |
+| `npm run db:studio`       | показує таблиці в браузері                   |
 | `npm run db:seed:big`     | додає 5000 заявок для перевірки пошуку       |
 | `npm run query:page -- 1` | показує сторінку заявок                      |
 | `npm run query:comments`  | читає коментарі порціями                     |
 | `npm run query:stats`     | рахує статистику                             |
-| `npm run db:studio`       | показує таблиці в браузері                   |
 
-Змінна `SQL=1` перед командою показує запити до бази. У PowerShell: `$env:SQL=1`.
+Змінна `SQL=1` перед командою `query:` показує запити до бази. У PowerShell: `$env:SQL=1`.
 
 ## Перевірки
 
@@ -50,18 +45,19 @@ npm run db:seed -w apps/api
 
 ## Що де лежить
 
-| Тека                    | Зміст                                               |
-| ----------------------- | --------------------------------------------------- |
-| `apps/api/src/tickets`  | заявка, її стани, дозволені переходи                |
-| `apps/api/src/comments` | коментарі                                           |
-| `apps/api/src/users`    | користувач і ролі                                   |
-| `apps/api/src/common`   | журнал, помилки, перевірка даних, сховище в пам'яті |
-| `apps/api/src/auth`     | хто виконує запит і що йому можна                   |
-| `apps/api/prisma`       | схема бази, міграції, навчальні дані                |
-| `demos`                 | малі приклади окремих уроків                        |
-| `openapi`               | контракт API                                        |
-| `postman`               | колекція запитів                                    |
-| `apps/api/test`         | тести                                               |
+| Тека                    | Зміст                                                          |
+| ----------------------- | -------------------------------------------------------------- |
+| `apps/api/src/tickets`  | заявка, її стани, дозволені переходи                           |
+| `apps/api/src/comments` | коментарі                                                      |
+| `apps/api/src/stats`    | підсумки для адміністратора                                    |
+| `apps/api/src/users`    | користувач і ролі                                              |
+| `apps/api/src/common`   | журнал, помилки, перевірка даних, сховище в пам'яті для тестів |
+| `apps/api/src/auth`     | хто виконує запит і що йому можна                              |
+| `apps/api/prisma`       | схема бази, міграції, навчальні дані                           |
+| `demos`                 | малі приклади окремих уроків                                   |
+| `openapi`               | контракт API                                                   |
+| `postman`               | колекція запитів                                               |
+| `apps/api/test`         | тести                                                          |
 
 ## Postman
 
@@ -71,10 +67,10 @@ npm run db:seed -w apps/api
 
 ## Код уроків
 
-Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 30:
+Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 33:
 
 ```
-git switch --detach lesson-30
+git switch --detach lesson-33
 ```
 
 ## Звіти та AI

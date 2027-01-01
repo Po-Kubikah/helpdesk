@@ -17,6 +17,7 @@ export function createOpenApi(app: INestApplication): OpenAPIObject {
     .addTag('tickets', 'Заявки та їхні стани')
     .addTag('comments', 'Коментарі до заявок')
     .addTag('users', 'Користувачі')
+    .addTag('stats', 'Підсумки для адміністратора')
     .build();
   config.info.contact = {
     name: 'По кубиках',

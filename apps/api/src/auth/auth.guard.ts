@@ -17,7 +17,7 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
   ) {}
 
-  canActivate(ctx: ExecutionContext): boolean {
+  async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean | undefined>(
       PUBLIC,
       [ctx.getHandler(), ctx.getClass()],
@@ -27,7 +27,7 @@ export class AuthGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest<AppRequest>();
     const [scheme, token] = req.headers.authorization?.split(' ') ?? [];
     const user =
-      scheme === 'Bearer' && token ? this.auth.verify(token) : undefined;
+      scheme === 'Bearer' && token ? await this.auth.verify(token) : undefined;
     if (!user) throw new UnauthorizedException('Потрібен дійсний токен');
     req.user = user;
     return true;

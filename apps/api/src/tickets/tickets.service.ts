@@ -44,11 +44,15 @@ export class TicketsService {
 
   async update(id: number, input: UpdateTicketInput): Promise<Ticket> {
     await this.findOne(id);
-    if (input.assigneeId) this.checkAssignee(input.assigneeId);
+    if (input.assigneeId) await this.checkAssignee(input.assigneeId);
     return this.save(id, input);
   }
 
-  async changeStatus(id: number, status: TicketStatus): Promise<Ticket> {
+  async changeStatus(
+    id: number,
+    status: TicketStatus,
+    userId: number,
+  ): Promise<Ticket> {
     const ticket = await this.findOne(id);
     if (!canTransition(ticket.status, status)) {
       throw new ConflictException({
@@ -56,7 +60,17 @@ export class TicketsService {
         allowed: STATUS_TRANSITIONS[ticket.status],
       });
     }
-    return this.save(id, { status });
+    const changed = await this.tickets.changeStatus({
+      id,
+      from: ticket.status,
+      to: status,
+      userId,
+      at: this.clock.now().toISOString(),
+    });
+    if (!changed) {
+      throw new ConflictException('Стан щойно змінив хтось інший');
+    }
+    return changed;
   }
 
   async delete(id: number): Promise<void> {
@@ -79,8 +93,8 @@ export class TicketsService {
     return ticket;
   }
 
-  private checkAssignee(id: number): void {
-    const role = this.users.find(id)?.role;
+  private async checkAssignee(id: number): Promise<void> {
+    const role = (await this.users.find(id))?.role;
     if (role !== 'teacher' && role !== 'admin') {
       throw new UnprocessableEntityException({
         message: 'Дані не відповідають правилам',

@@ -9,7 +9,7 @@ import { plainToInstance } from 'class-transformer';
 import { UpdateTicketDto } from '../src/tickets/dto/update-ticket.dto.js';
 import { InMemoryTicketsRepository } from '../src/tickets/in-memory-tickets.repository.js';
 import { TicketsService } from '../src/tickets/tickets.service.js';
-import { UsersService } from '../src/users/users.service.js';
+import { usersStub } from './users.stub.js';
 
 mock.method(console, 'log', () => {});
 const clock = { now: () => new Date('2027-01-01T10:00:00Z') };
@@ -18,7 +18,7 @@ let service: TicketsService;
 beforeEach(() => {
   service = new TicketsService(
     new InMemoryTicketsRepository(),
-    new UsersService(),
+    usersStub,
     clock,
   );
 });
@@ -35,10 +35,10 @@ test('невідомий номер: NotFoundException', async () => {
 });
 
 test('closed → open: ConflictException, стан не змінюється', async () => {
-  await service.changeStatus(1, 'in_progress');
-  await service.changeStatus(1, 'resolved');
-  await service.changeStatus(1, 'closed');
-  await assert.rejects(service.changeStatus(1, 'open'), ConflictException);
+  await service.changeStatus(1, 'in_progress', 2);
+  await service.changeStatus(1, 'resolved', 2);
+  await service.changeStatus(1, 'closed', 2);
+  await assert.rejects(service.changeStatus(1, 'open', 2), ConflictException);
   assert.equal((await service.findOne(1)).status, 'closed');
 });
 
