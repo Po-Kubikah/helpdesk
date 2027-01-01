@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Урок 11: запити</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        max-width: 720px;
+        margin: 32px auto;
+        padding: 0 16px;
+        font:
+          18px/1.5 system-ui,
+          sans-serif;
+      }
+      button {
+        margin: 0 8px 8px 0;
+        padding: 8px 16px;
+        font: inherit;
+      }
+      pre {
+        padding: 16px;
+        background: #f2f2f2;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Запити до helpdesk</h1>
+    <p>Відкрийте DevTools (F12), вкладку Network, і натискайте кнопки.</p>
+    <button data-path="/api/v1/tickets">Список</button>
+    <button data-path="/api/v1/tickets/999">Неіснуюча заявка</button>
+    <button data-path="/api/v1/slow">Повільна відповідь</button>
+    <button data-path="/api/v1/tickets" data-title="Не друкує принтер">
+      Створити
+    </button>
+    <button data-path="/api/v1/tickets" data-title="">
+      Створити без назви
+    </button>
+    <pre aria-live="polite">Тут буде відповідь</pre>
+
+    <script>
+      const output = document.querySelector('pre');
+
+      async function send({ path, title }) {
+        const options = {
+          // Вигаданий токен: шукайте його в «Copy as cURL»
+          headers: { Authorization: 'Bearer demo-token' },
+        };
+        if (title !== undefined) {
+          options.method = 'POST';
+          options.headers['Content-Type'] = 'application/json';
+          options.body = JSON.stringify({ title });
+        }
+        const response = await fetch(path, options);
+        const data = await response.json();
+        output.textContent = `${response.status}\n${JSON.stringify(data, null, 2)}`;
+      }
+
+      for (const button of document.querySelectorAll('button')) {
+        button.addEventListener('click', () => {
+          output.textContent = 'Чекаємо…';
+          send(button.dataset).catch((error) => {
+            output.textContent = `Запит не виконано: ${error.message}`;
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

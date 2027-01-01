@@ -1,0 +1,167 @@
+{
+  "info": {
+    "name": "helpdesk",
+    "description": "Запити до служби підтримки. Спершу запустіть сервер: node demos/11_http/server.mjs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Список заявок",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 200', () => {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Є items і total', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.items).to.be.an('array');",
+              "  pm.expect(body.total).to.equal(body.items.length);",
+              "});",
+              "pm.test('Є ETag', () => {",
+              "  pm.response.to.have.header('ETag');",
+              "});",
+              "pm.collectionVariables.set('etag', pm.response.headers.get('ETag'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets"
+      }
+    },
+    {
+      "name": "2. Той самий список ще раз",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 304 без тіла', () => {",
+              "  pm.response.to.have.status(304);",
+              "  pm.expect(pm.response.text()).to.equal('');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "If-None-Match",
+            "value": "{{etag}}"
+          }
+        ],
+        "url": "{{baseUrl}}/tickets"
+      }
+    },
+    {
+      "name": "3. Одна заявка",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 200 і потрібний номер', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().id).to.equal(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/1"
+      }
+    },
+    {
+      "name": "4. Нова заявка",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 201 і адреса заявки', () => {",
+              "  pm.response.to.have.status(201);",
+              "  const { id } = pm.response.json();",
+              "  pm.expect(pm.response.headers.get('Location')).to.match(",
+              "    new RegExp(`/tickets/${id}$`),",
+              "  );",
+              "});",
+              "pm.test('Нова заявка відкрита', () => {",
+              "  pm.expect(pm.response.json().status).to.equal('open');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/tickets",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Не друкує принтер\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Навмисна помилка: такої заявки немає",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 404', () => {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Помилка у форматі problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
+              "    'application/problem+json',",
+              "  );",
+              "  pm.expect(pm.response.json().status).to.equal(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/999"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "etag",
+      "value": ""
+    }
+  ]
+}

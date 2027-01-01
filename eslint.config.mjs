@@ -25,5 +25,11 @@ export default defineConfig(
       ],
     },
   },
+  {
+    files: ['demos/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: { console: 'readonly', URL: 'readonly' } },
+    rules: { eqeqeq: 'error' },
+  },
   prettier, // останнім: вимикає правила, що сперечаються з Prettier
 );

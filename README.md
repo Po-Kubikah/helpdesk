@@ -28,14 +28,24 @@ npm start
 | `apps/api/src/tickets` | заявка, її стани, дозволені переходи |
 | `apps/api/src/users`   | користувач і ролі                    |
 | `apps/api/src/common`  | сховище в пам'яті, декоратор журналу |
+| `demos`                | малі приклади окремих уроків         |
+| `postman`              | колекція запитів                     |
 | `apps/api/test`        | тести                                |
+
+## Урок 11: запити
+
+```
+node demos/11_http/server.mjs
+```
+
+Відкрийте http://localhost:3000 і вкладку Network у DevTools. Для Postman імпортуйте `postman/helpdesk.postman_collection.json` і запустіть колекцію. Сервер зупиняє Ctrl+C.
 
 ## Код уроків
 
-Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 05:
+Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 11:
 
 ```
-git switch --detach lesson-05
+git switch --detach lesson-11
 ```
 
 ## Звіти та AI
