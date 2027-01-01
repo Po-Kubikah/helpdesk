@@ -161,7 +161,7 @@ textarea {
 
 .field {
   display: block;
-  margin: 16px 0;
+  margin: 16px 0 8px;
 }
 
 .stats {
@@ -196,4 +196,22 @@ textarea {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.error {
+  min-height: 1lh;
+  margin: 4px 0 0;
+  color: var(--danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
 }

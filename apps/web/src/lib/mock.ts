@@ -1,7 +1,8 @@
+import type { CreateTicket } from './schemas/ticket';
 import type { Ticket } from './ticket';
 
 // Тимчасові дані. В уроці 45 їх замінить API
-const tickets: Ticket[] = [
+const initial: Ticket[] = [
   {
     id: 1,
     title: 'Не працює проєктор',
@@ -38,6 +39,10 @@ const tickets: Ticket[] = [
   },
 ];
 
+// globalThis: сторінки й серверні дії мають бачити той самий масив
+const store = globalThis as unknown as { mockTickets?: Ticket[] };
+const tickets = (store.mockTickets ??= initial);
+
 // Затримка замінює справжню мережу: із нею видно скелетон
 const delay = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -48,4 +53,21 @@ export async function getTickets(): Promise<Ticket[]> {
 
 export function getTicket(id: number): Promise<Ticket | undefined> {
   return Promise.resolve(tickets.find((ticket) => ticket.id === id));
+}
+
+export async function addTicket(input: CreateTicket): Promise<Ticket> {
+  await delay(500);
+  const now = new Date().toISOString();
+  const ticket: Ticket = {
+    ...input,
+    id: tickets.length + 1,
+    status: 'open',
+    tags: [],
+    authorId: 1,
+    assigneeId: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+  tickets.unshift(ticket);
+  return ticket;
 }

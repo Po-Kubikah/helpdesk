@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/Skeleton';
@@ -19,9 +20,13 @@ export default function TicketsPage() {
     <>
       <h1>Заявки</h1>
       <StatsPanel />
-      <form action={refreshStats}>
-        <button type="submit">Оновити статистику</button>
-      </form>
+      <div className="actions">
+        <Link href="/tickets/new">Нова заявка</Link>
+        <a href="/api/export">Завантажити CSV</a>
+        <form action={refreshStats}>
+          <button type="submit">Оновити статистику</button>
+        </form>
+      </div>
       <Suspense fallback={<Skeleton rows={3} label="Завантажуємо заявки" />}>
         <Tickets />
       </Suspense>
