@@ -13,6 +13,23 @@ npm run dev:api
 
 Сервер відповідає на http://localhost:3000/api/v1. Документація: http://localhost:3000/docs. Готові запити: `apps/api/requests.http`. Навчальні токени: `student-token`, `teacher-token`, `admin-token`.
 
+## База даних
+
+Потрібен Docker.
+
+```
+cp apps/api/.env.example apps/api/.env
+npm run db:up
+npm run db:deploy -w apps/api
+npm run db:seed -w apps/api
+```
+
+| Команда з `-w apps/api` | Що робить                                    |
+| ----------------------- | -------------------------------------------- |
+| `npm run db:migrate`    | створює міграцію після зміни `schema.prisma` |
+| `npm run db:reset`      | стирає всі дані й накочує міграції заново    |
+| `npm run db:studio`     | показує таблиці в браузері                   |
+
 ## Перевірки
 
 | Команда                  | Що робить                                |
@@ -34,6 +51,7 @@ npm run dev:api
 | `apps/api/src/users`    | користувач і ролі                                   |
 | `apps/api/src/common`   | журнал, помилки, перевірка даних, сховище в пам'яті |
 | `apps/api/src/auth`     | хто виконує запит і що йому можна                   |
+| `apps/api/prisma`       | схема бази, міграції, навчальні дані                |
 | `demos`                 | малі приклади окремих уроків                        |
 | `openapi`               | контракт API                                        |
 | `postman`               | колекція запитів                                    |
@@ -47,10 +65,10 @@ npm run dev:api
 
 ## Код уроків
 
-Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 25:
+Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 28:
 
 ```
-git switch --detach lesson-25
+git switch --detach lesson-28
 ```
 
 ## Звіти та AI

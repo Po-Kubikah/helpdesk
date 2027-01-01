@@ -8,20 +8,32 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsc --outDir dist-test && node --test \"dist-test/test/**/*.spec.js\""
+    "test": "tsc --outDir dist-test && node --test \"dist-test/test/**/*.spec.js\"",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:reset": "prisma migrate reset",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
   },
   "dependencies": {
     "@nestjs/common": "12.8.0",
     "@nestjs/core": "12.8.0",
     "@nestjs/platform-express": "12.8.0",
     "@nestjs/swagger": "12.2.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
+    "dotenv": "17.4.2",
+    "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2"
   },
   "devDependencies": {
     "@nestjs/cli": "12.1.0",
-    "@types/express": "5.0.6"
+    "@types/express": "5.0.6",
+    "prisma": "7.10.1",
+    "tsx": "4.23.18"
   }
 }

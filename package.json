@@ -18,7 +18,8 @@
     "check:contract": "npm run openapi && spectral lint openapi/openapi.yaml openapi/generated.json --fail-severity=warn && node scripts/compare-contract.mjs",
     "dev:api": "npm run dev -w apps/api",
     "start:api": "npm start -w apps/api",
-    "openapi": "npm run build -w apps/api && node apps/api/dist/cli/write-openapi.js"
+    "openapi": "npm run build -w apps/api && node apps/api/dist/cli/write-openapi.js",
+    "db:up": "docker compose up -d --wait db"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -32,6 +33,9 @@
     "yaml": "2.9.1"
   },
   "allowScripts": {
-    "@scarf/scarf": false
+    "@scarf/scarf": false,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.28.2": true
   }
 }

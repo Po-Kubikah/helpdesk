@@ -1,0 +1,104 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  student
+  teacher
+  admin
+}
+
+enum TicketStatus {
+  open
+  in_progress
+  resolved
+  closed
+}
+
+// Порядок значень важливий: за ним база сортує пріоритети
+enum Priority {
+  low
+  medium
+  high
+  critical
+}
+
+model User {
+  id       Int       @id @default(autoincrement())
+  name     String    @db.VarChar(100)
+  email    String    @unique @db.VarChar(254)
+  role     Role      @default(student)
+  created  Ticket[]  @relation("Author")
+  assigned Ticket[]  @relation("Assignee")
+  comments Comment[]
+
+  @@map("users")
+}
+
+model Ticket {
+  id          Int          @id @default(autoincrement())
+  title       String       @db.VarChar(120)
+  description String?      @db.VarChar(4000)
+  status      TicketStatus @default(open)
+  priority    Priority
+  authorId    Int          @map("author_id")
+  assigneeId  Int?         @map("assignee_id")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // Автора із заявками видалити не можна
+  author   User        @relation("Author", fields: [authorId], references: [id], onDelete: Restrict)
+  // Без виконавця заявка лишається
+  assignee User?       @relation("Assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  comments Comment[]
+  tags     TicketTag[]
+
+  @@index([status, priority])
+  @@index([authorId])
+  @@index([assigneeId])
+  @@index([createdAt, id])
+  @@map("tickets")
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int      @map("ticket_id")
+  authorId  Int      @map("author_id")
+  text      String   @db.VarChar(2000)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  // Коментарі зникають разом із заявкою
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, id])
+  @@map("comments")
+}
+
+model Tag {
+  id      Int         @id @default(autoincrement())
+  name    String      @unique @db.VarChar(30)
+  tickets TicketTag[]
+
+  @@map("tags")
+}
+
+// Таблиця зв'язку: одна заявка має багато тегів, один тег багато заявок
+model TicketTag {
+  ticketId Int @map("ticket_id")
+  tagId    Int @map("tag_id")
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([ticketId, tagId])
+  @@index([tagId])
+  @@map("ticket_tags")
+}

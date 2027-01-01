@@ -5,3 +5,4 @@ coverage/
 # секрети
 .env
 dist-test/
+src/generated/
