@@ -11,6 +11,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             Helpdesk
           </Link>
           <Link href="/tickets">Заявки</Link>
+          <Link href="/help">Довідка</Link>
         </nav>
       </header>
       <main>{children}</main>

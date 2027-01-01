@@ -130,3 +130,70 @@ main {
   background: #e5e8ee;
   color: #434b5c;
 }
+
+button {
+  padding: 8px 16px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: default;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid #8b94a6;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+}
+
+.field {
+  display: block;
+  margin: 16px 0;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0 0 16px;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.skeleton {
+  height: 88px;
+  margin-bottom: 12px;
+  background: #e5e9f0;
+  border-radius: 8px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -38,8 +38,12 @@ const tickets: Ticket[] = [
   },
 ];
 
-export function getTickets(): Promise<Ticket[]> {
-  return Promise.resolve(tickets);
+// Затримка замінює справжню мережу: із нею видно скелетон
+const delay = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+export async function getTickets(): Promise<Ticket[]> {
+  await delay(800);
+  return tickets;
 }
 
 export function getTicket(id: number): Promise<Ticket | undefined> {
