@@ -21,3 +21,11 @@ export const priorityLabels: Record<Priority, string> = {
   high: 'Високий',
   critical: 'Критичний',
 };
+
+// Які кнопки показати. Остаточно дозволяє або забороняє перехід сервер
+export const nextStatuses: Record<TicketStatus, TicketStatus[]> = {
+  open: ['in_progress'],
+  in_progress: ['resolved'],
+  resolved: ['closed', 'in_progress'],
+  closed: [],
+};

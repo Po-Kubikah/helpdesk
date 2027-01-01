@@ -1,15 +1,14 @@
-import { api, unwrap } from '@/lib/api';
+'use client';
+
+import { useSuspenseQuery } from '@tanstack/react-query';
 import type { Filters } from '@/lib/filters';
+import { ticketQueries } from '@/lib/queries';
 import { Pagination } from './Pagination';
 import { TicketCard } from './TicketCard';
 
-export async function TicketList({ filters }: { filters: Filters }) {
-  const { q, status, page } = filters;
-  const { items, total, pageSize } = await unwrap(
-    api.GET('/tickets', {
-      params: { query: { page, status, q: q || undefined } },
-    }),
-  );
+export function TicketList({ filters }: { filters: Filters }) {
+  const { data } = useSuspenseQuery(ticketQueries.list(filters));
+  const { items, total, pageSize } = data;
   if (items.length === 0) {
     return <p>За цими умовами заявок немає. Змініть пошук або стан.</p>;
   }

@@ -1,3 +1,4 @@
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -6,6 +7,8 @@ import { StatsPanel } from '@/components/StatsPanel';
 import { TicketFilters } from '@/components/TicketFilters';
 import { TicketList } from '@/components/TicketList';
 import { filtersSchema, ticketsHref } from '@/lib/filters';
+import { ticketQueries } from '@/lib/queries';
+import { getQueryClient } from '@/lib/query-client';
 import { refreshStats } from './actions';
 
 export const metadata: Metadata = { title: 'Заявки' };
@@ -14,14 +17,15 @@ type Props = { searchParams: Promise<Record<string, string | string[]>> };
 
 async function Tickets({ searchParams }: Props) {
   const filters = filtersSchema.parse(await searchParams);
-  // key: нові фільтри створюють усе заново, тому знову видно скелетон
+  // Сервер наповнює кеш, браузер отримує його разом зі сторінкою.
+  // fetchQuery, а не prefetchQuery: помилка має дійти до error.tsx
+  const client = getQueryClient();
+  await client.fetchQuery(ticketQueries.list(filters));
   return (
-    <div key={ticketsHref(filters)}>
-      <TicketFilters filters={filters} />
-      <Suspense fallback={<Skeleton rows={3} label="Завантажуємо заявки" />}>
-        <TicketList filters={filters} />
-      </Suspense>
-    </div>
+    <HydrationBoundary state={dehydrate(client)}>
+      <TicketFilters key={ticketsHref(filters)} filters={filters} />
+      <TicketList filters={filters} />
+    </HydrationBoundary>
   );
 }
 
