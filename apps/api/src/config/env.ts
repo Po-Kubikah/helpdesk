@@ -7,6 +7,7 @@ import {
   MinLength,
   validateSync,
 } from 'class-validator';
+import { IfPresent } from '../common/validation.js';
 
 // Усі налаштування застосунку. Без обов'язкових сервер не запуститься
 export class Env {
@@ -27,6 +28,11 @@ export class Env {
   @Min(1)
   @Max(65535)
   PORT: number = 3000;
+
+  // Необов'язково. Без Redis спроби входу рахуємо в пам'яті
+  @IfPresent()
+  @IsUrl({ protocols: ['redis', 'rediss'], require_tld: false })
+  REDIS_URL?: string;
 
   // Сайт, якому браузер дозволить читати відповіді сервера
   @IsUrl({ protocols: ['http', 'https'], require_tld: false })

@@ -1,0 +1,13 @@
+# Усе, що створюється під час збірки або не потрібне в образі
+**/node_modules
+**/dist
+**/.next
+**/coverage
+**/test-results
+**/playwright-report
+**/generated
+!openapi/generated.json
+.git
+
+# Секрети до образу не потрапляють
+**/.env

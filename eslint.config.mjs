@@ -7,6 +7,7 @@ export default defineConfig(
   {
     ignores: [
       '**/dist/**',
+      '**/coverage/**',
       '**/generated/**',
       '**/.next/**',
       '**/next-env.d.ts',
