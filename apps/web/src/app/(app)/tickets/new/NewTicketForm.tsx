@@ -68,6 +68,9 @@ export function NewTicketForm() {
         </select>
         {message('priority')}
       </div>
+      <p className="error" role="alert">
+        {state.failure}
+      </p>
       <button type="submit" disabled={pending}>
         {pending ? 'Надсилаємо…' : 'Створити заявку'}
       </button>

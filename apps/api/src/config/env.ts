@@ -14,6 +14,10 @@ export class Env {
   @Min(1)
   @Max(65535)
   PORT: number = 3000;
+
+  // Сайт, якому браузер дозволить читати відповіді сервера
+  @IsUrl({ protocols: ['http', 'https'], require_tld: false })
+  WEB_ORIGIN: string = 'http://localhost:3001';
 }
 
 export function validateEnv(source: Record<string, unknown>): Env {

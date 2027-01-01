@@ -1,18 +1,11 @@
-export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
-export type Priority = 'low' | 'medium' | 'high' | 'critical';
+import type { components } from './api-types';
 
-export interface Ticket {
-  id: number;
-  title: string;
-  description?: string;
-  status: TicketStatus;
-  priority: Priority;
-  tags: string[];
-  authorId: number;
-  assigneeId: number | null;
-  createdAt: string;
-  updatedAt: string;
-}
+// Типи беремо з контракту API: зміниться сервер, і TypeScript це помітить
+type Schemas = components['schemas'];
+export type TicketStatus = Schemas['TicketStatus'];
+export type Priority = Schemas['Priority'];
+export type Ticket = Schemas['TicketEntity'];
+export type Comment = Schemas['CommentEntity'];
 
 // Record змушує підписати кожен варіант: забутий не скомпілюється
 export const statusLabels: Record<TicketStatus, string> = {

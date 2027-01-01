@@ -2,7 +2,7 @@
 
 import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { addTicket } from '@/lib/mock';
+import { api, ApiError, unwrap } from '@/lib/api';
 import {
   createTicketSchema,
   type FieldErrors,
@@ -12,6 +12,7 @@ import {
 
 export interface FormState {
   errors: FieldErrors;
+  failure?: string; // помилка, що не стосується окремого поля
   values: Record<FieldName, string>; // щоб введене не зникло після помилки
 }
 
@@ -33,7 +34,18 @@ export async function createTicket(
   const result = createTicketSchema.safeParse(values);
   if (!result.success) return { errors: toFieldErrors(result.error), values };
 
-  const ticket = await addTicket(result.data);
+  let id: number;
+  try {
+    const ticket = await unwrap(api.POST('/tickets', { body: result.data }));
+    id = ticket.id;
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    // 422 містить перелік полів, тож показуємо помилки біля них
+    const errors = Object.fromEntries(
+      error.fields.map(({ field, message }) => [field, message]),
+    );
+    return { errors, failure: error.message, values };
+  }
   updateTag('stats');
-  redirect(`/tickets/${ticket.id}`);
+  redirect(`/tickets/${id}`); // поза try: redirect працює через виняток
 }

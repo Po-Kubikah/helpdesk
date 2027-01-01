@@ -1,14 +1,16 @@
+import { connection } from 'next/server';
 import { getStats } from '@/lib/stats';
 import { statusLabels, type TicketStatus } from '@/lib/ticket';
 
 export async function StatsPanel() {
-  const stats = await getStats();
+  await connection(); // під час збірки API ще не працює
+  const { byStatus } = await getStats();
   return (
     <dl className="stats">
-      {Object.entries(stats.byStatus).map(([status, count]) => (
+      {Object.entries(statusLabels).map(([status, label]) => (
         <div key={status}>
-          <dt>{statusLabels[status as TicketStatus]}</dt>
-          <dd>{count}</dd>
+          <dt>{label}</dt>
+          <dd>{byStatus[status as TicketStatus]}</dd>
         </div>
       ))}
     </dl>

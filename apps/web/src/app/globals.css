@@ -151,6 +151,7 @@ input,
 select,
 textarea {
   width: 100%;
+  min-height: 42px;
   padding: 8px 12px;
   background: var(--surface);
   border: 1px solid #8b94a6;
@@ -214,4 +215,30 @@ textarea {
   align-items: center;
   gap: 8px 16px;
   margin-bottom: 16px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.filters label:first-child {
+  flex: 1 1 240px;
+}
+
+.pagination {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card > :first-child {
+  margin-top: 0;
+}
+
+.card + .card {
+  margin-top: 12px;
 }

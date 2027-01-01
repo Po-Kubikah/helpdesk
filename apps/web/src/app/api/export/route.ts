@@ -1,12 +1,25 @@
-import { connection } from 'next/server';
+import { api, unwrap } from '@/lib/api';
 import { toCsv } from '@/lib/csv';
-import { getTickets } from '@/lib/mock';
-import { priorityLabels, statusLabels } from '@/lib/ticket';
+import { priorityLabels, statusLabels, type Ticket } from '@/lib/ticket';
+
+// API віддає щонайбільше 50 заявок за раз, тому читаємо сторінку за сторінкою
+async function loadAll(): Promise<Ticket[]> {
+  const tickets: Ticket[] = [];
+  for (let page = 1; ; page++) {
+    const { items, total } = await unwrap(
+      api.GET('/tickets', {
+        params: { query: { page, pageSize: 50, sort: 'createdAt' } },
+        cache: 'no-store',
+      }),
+    );
+    tickets.push(...items);
+    if (items.length === 0 || tickets.length >= total) return tickets;
+  }
+}
 
 // Route Handler потрібен, коли відповідь не сторінка, а файл
 export async function GET(): Promise<Response> {
-  await connection();
-  const tickets = await getTickets();
+  const tickets = await loadAll();
   const csv = toCsv([
     ['№', 'Назва', 'Стан', 'Пріоритет', 'Створено'],
     ...tickets.map((ticket) => [

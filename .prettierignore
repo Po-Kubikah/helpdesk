@@ -8,3 +8,4 @@ openapi/generated.json
 **/migrations
 .next
 next-env.d.ts
+apps/web/src/lib/api-types.ts

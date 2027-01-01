@@ -20,7 +20,8 @@
     "start:api": "npm start -w apps/api",
     "openapi": "npm run build -w apps/api && node apps/api/dist/cli/write-openapi.js",
     "db:up": "docker compose up -d --wait db",
-    "dev:web": "npm run dev -w apps/web"
+    "dev:web": "npm run dev -w apps/web",
+    "types:api": "npm run openapi && openapi-typescript openapi/generated.json -o apps/web/src/lib/api-types.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -28,6 +29,7 @@
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.3.0",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.79.0",
@@ -38,5 +40,10 @@
     "prisma@7.10.1": true,
     "@prisma/engines@7.10.1": true,
     "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }
