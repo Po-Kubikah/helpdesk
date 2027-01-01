@@ -6,3 +6,6 @@ coverage/
 .env
 dist-test/
 src/generated/
+.next/
+next-env.d.ts
+*.tsbuildinfo

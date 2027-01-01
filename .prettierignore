@@ -6,3 +6,5 @@ dist-test
 openapi/generated.json
 **/generated
 **/migrations
+.next
+next-env.d.ts

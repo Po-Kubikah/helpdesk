@@ -13,13 +13,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces",
-    "test": "npm test --workspaces",
+    "test": "npm test --workspaces --if-present",
     "build": "npm run build --workspaces",
     "check:contract": "npm run openapi && spectral lint openapi/openapi.yaml openapi/generated.json --fail-severity=warn && node scripts/compare-contract.mjs",
     "dev:api": "npm run dev -w apps/api",
     "start:api": "npm start -w apps/api",
     "openapi": "npm run build -w apps/api && node apps/api/dist/cli/write-openapi.js",
-    "db:up": "docker compose up -d --wait db"
+    "db:up": "docker compose up -d --wait db",
+    "dev:web": "npm run dev -w apps/web"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
