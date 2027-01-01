@@ -10,7 +10,8 @@ rules:
   helpdesk-401:
     description: Захищена операція описує відповідь 401
     severity: error
-    given: $.paths[*][?(@.responses && !(@.security && @.security.length === 0))].responses
+    # Власне поле security мають лише відкриті операції, як-от вхід
+    given: $.paths[*][?(@.responses && !@.security)].responses
     then:
       field: '401'
       function: truthy

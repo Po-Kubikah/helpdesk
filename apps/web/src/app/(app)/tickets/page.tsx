@@ -9,7 +9,6 @@ import { TicketList } from '@/components/TicketList';
 import { filtersSchema, ticketsHref } from '@/lib/filters';
 import { ticketQueries } from '@/lib/queries';
 import { getQueryClient } from '@/lib/query-client';
-import { refreshStats } from './actions';
 
 export const metadata: Metadata = { title: 'Заявки' };
 
@@ -39,9 +38,6 @@ export default function TicketsPage({ searchParams }: Props) {
       <div className="actions">
         <Link href="/tickets/new">Нова заявка</Link>
         <a href="/api/export">Завантажити CSV</a>
-        <form action={refreshStats}>
-          <button type="submit">Оновити статистику</button>
-        </form>
       </div>
       <Suspense fallback={<Skeleton rows={3} label="Завантажуємо заявки" />}>
         <Tickets searchParams={searchParams} />

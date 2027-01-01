@@ -4,6 +4,106 @@
  */
 
 export interface paths {
+    "/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Зареєструватися
+         * @description Новий користувач завжди студент.
+         */
+        post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Увійти
+         * @description Refresh-токен надходить у cookie, а не в тілі відповіді.
+         */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Продовжити сесію
+         * @description Потрібна cookie. Старий refresh-токен більше не діє.
+         */
+        post: operations["refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Вийти
+         * @description Завершує сесію цього пристрою.
+         */
+        post: operations["logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/live-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Токен для живих оновлень
+         * @description Діє одну хвилину й лише для підключення Socket.IO.
+         */
+        post: operations["createLiveToken"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/me": {
         parameters: {
             query?: never;
@@ -159,6 +259,12 @@ export interface components {
             /** @description Помилки окремих полів, лише для 422 */
             errors?: components["schemas"]["FieldErrorDto"][];
         };
+        RegisterDto: {
+            name: string;
+            /** Format: email */
+            email: string;
+            password: string;
+        };
         /** @enum {string} */
         Role: "student" | "teacher" | "admin";
         UserEntity: {
@@ -166,6 +272,20 @@ export interface components {
             id: number;
             name: string;
             email: string;
+        };
+        LoginDto: {
+            /** Format: email */
+            email: string;
+            password: string;
+        };
+        SessionEntity: {
+            accessToken: string;
+            /** @description Скільки секунд діє accessToken */
+            expiresIn: number;
+            user: components["schemas"]["UserEntity"];
+        };
+        LiveTokenEntity: {
+            token: string;
         };
         /** @enum {string} */
         TicketStatus: "open" | "in_progress" | "resolved" | "closed";
@@ -241,6 +361,193 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterDto"];
+            };
+        };
+        responses: {
+            /** @description Створено */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserEntity"];
+                };
+            };
+            /** @description Запит не вдалося розібрати */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+            /** @description Суперечить поточному стану даних */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+            /** @description Дані не відповідають правилам */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+        };
+    };
+    login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginDto"];
+            };
+        };
+        responses: {
+            /** @description Сесію почато */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionEntity"];
+                };
+            };
+            /** @description Запит не вдалося розібрати */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+            /** @description Вхід не підтверджено */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+            /** @description Дані не відповідають правилам */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+            /** @description Забагато спроб, зачекайте */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+        };
+    };
+    refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Сесію продовжено */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionEntity"];
+                };
+            };
+            /** @description Вхід не підтверджено */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+        };
+    };
+    logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Сесію завершено */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    createLiveToken: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Токен */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveTokenEntity"];
+                };
+            };
+            /** @description Вхід не підтверджено */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDto"];
+                };
+            };
+        };
+    };
     getCurrentUser: {
         parameters: {
             query?: never;
@@ -259,7 +566,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserEntity"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -296,7 +603,7 @@ export interface operations {
                     "application/json": components["schemas"]["TicketPageEntity"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -349,7 +656,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -398,7 +705,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -407,7 +714,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Заявки немає */
+            /** @description Не знайдено */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -445,7 +752,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -463,7 +770,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Заявки немає */
+            /** @description Не знайдено */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -507,7 +814,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -525,7 +832,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Заявки немає */
+            /** @description Не знайдено */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -578,7 +885,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -596,7 +903,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Заявки немає */
+            /** @description Не знайдено */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -605,7 +912,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Такий перехід стану заборонено */
+            /** @description Суперечить поточному стану даних */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -657,7 +964,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -666,7 +973,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Заявки немає */
+            /** @description Не знайдено */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -719,7 +1026,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -728,7 +1035,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDto"];
                 };
             };
-            /** @description Заявки немає */
+            /** @description Не знайдено */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -766,7 +1073,7 @@ export interface operations {
                     "application/json": components["schemas"]["StatsEntity"];
                 };
             };
-            /** @description Немає токена або він недійсний */
+            /** @description Вхід не підтверджено */
             401: {
                 headers: {
                     [name: string]: unknown;

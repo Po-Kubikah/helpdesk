@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
+import { UserMenu } from '@/components/UserMenu';
 
 // Дужки в назві теки (app) не потрапляють в адресу сторінки
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -12,6 +13,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </Link>
           <Link href="/tickets">Заявки</Link>
           <Link href="/help">Довідка</Link>
+          <Suspense>
+            <UserMenu />
+          </Suspense>
         </nav>
       </header>
       <main>{children}</main>

@@ -1,5 +1,12 @@
 import { plainToInstance, Type } from 'class-transformer';
-import { IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
+import {
+  IsInt,
+  IsUrl,
+  Max,
+  Min,
+  MinLength,
+  validateSync,
+} from 'class-validator';
 
 // Усі налаштування застосунку. Без обов'язкових сервер не запуститься
 export class Env {
@@ -8,6 +15,12 @@ export class Env {
     { message: 'DATABASE_URL має бути адресою postgresql://…' },
   )
   DATABASE_URL!: string;
+
+  @MinLength(32, {
+    message:
+      'JWT_SECRET має містити щонайменше 32 знаки. Створити: npm run secret',
+  })
+  JWT_SECRET!: string;
 
   @Type(() => Number)
   @IsInt()

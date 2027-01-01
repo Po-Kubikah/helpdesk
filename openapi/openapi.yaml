@@ -10,6 +10,8 @@ servers:
   - url: http://localhost:3000/api/v1
     description: Локальний сервер
 tags:
+  - name: auth
+    description: Реєстрація, вхід і вихід
   - name: tickets
     description: Заявки та їхні стани
   - name: comments
@@ -22,6 +24,99 @@ security:
   - bearer: []
 
 paths:
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Зареєструватися
+      description: Новий користувач завжди студент. Поля role немає навмисно.
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Register' }
+      responses:
+        '201':
+          description: Користувача створено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Увійти
+      description: Refresh-токен надходить у cookie __Host-refresh.
+      security: [{}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Login' }
+      responses:
+        '200':
+          description: Сесію почато
+          headers:
+            Set-Cookie:
+              description: Новий refresh-токен
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/TooManyAttempts' }
+
+  /auth/refresh:
+    post:
+      operationId: refresh
+      tags: [auth]
+      summary: Продовжити сесію
+      description: Потрібна cookie __Host-refresh. Старий токен більше не діє.
+      security: [{}]
+      responses:
+        '200':
+          description: Сесію продовжено
+          headers:
+            Set-Cookie:
+              description: Новий refresh-токен
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Вийти
+      description: Завершує сесію цього пристрою.
+      security: [{}]
+      responses:
+        '204':
+          description: Сесію завершено
+
+  /auth/live-token:
+    post:
+      operationId: createLiveToken
+      tags: [auth]
+      summary: Токен для живих оновлень
+      description: Діє одну хвилину й лише для підключення Socket.IO.
+      responses:
+        '200':
+          description: Токен
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LiveToken' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /tickets:
     get:
       operationId: listTickets
@@ -274,22 +369,52 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     Unauthorized:
-      description: Немає токена або він недійсний
+      description: Вхід не підтверджено
       content: *problem
     Forbidden:
       description: Користувачеві бракує прав
       content: *problem
     NotFound:
-      description: Заявки немає
+      description: Не знайдено
       content: *problem
     Conflict:
-      description: Такий перехід стану заборонено
+      description: Суперечить поточному стану даних
       content: *problem
     ValidationFailed:
       description: Дані не відповідають правилам
       content: *problem
+    TooManyAttempts:
+      description: Забагато спроб, зачекайте
+      content: *problem
 
   schemas:
+    Register:
+      type: object
+      required: [name, email, password]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 10, maxLength: 128 }
+    Login:
+      type: object
+      required: [email, password]
+      additionalProperties: false
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, maxLength: 128 }
+    Session:
+      type: object
+      required: [accessToken, expiresIn, user]
+      properties:
+        accessToken: { type: string }
+        expiresIn: { type: integer, description: Секунди }
+        user: { $ref: '#/components/schemas/User' }
+    LiveToken:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
     TicketStatus:
       type: string
       enum: [open, in_progress, resolved, closed]

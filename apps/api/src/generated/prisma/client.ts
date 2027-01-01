@@ -66,3 +66,8 @@ export type Tag = Prisma.TagModel
  * 
  */
 export type TicketTag = Prisma.TicketTagModel
+/**
+ * Model RefreshToken
+ * 
+ */
+export type RefreshToken = Prisma.RefreshTokenModel

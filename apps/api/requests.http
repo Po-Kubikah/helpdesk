@@ -1,8 +1,37 @@
 # Запити для розширення REST Client у VS Code
 @api = http://localhost:3000/api/v1
-@student = student-token
-@teacher = teacher-token
-@admin = admin-token
+@password = demo-password-2027
+# Спершу виконайте три входи. Токени діють 10 хвилин
+@student = {{loginStudent.response.body.accessToken}}
+@teacher = {{loginTeacher.response.body.accessToken}}
+@admin = {{loginAdmin.response.body.accessToken}}
+
+### Вхід: 200
+# @name loginStudent
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "olena@example.com", "password": "{{password}}" }
+
+### Вхід: 200
+# @name loginTeacher
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "andrii@example.com", "password": "{{password}}" }
+
+### Вхід: 200
+# @name loginAdmin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "mariia@example.com", "password": "{{password}}" }
+
+### Реєстрація з роллю: 422
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{ "name": "Іван", "email": "ivan@example.com", "password": "{{password}}", "role": "admin" }
 
 ### Усі заявки: 200
 GET {{api}}/tickets

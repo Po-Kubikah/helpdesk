@@ -9,26 +9,31 @@
 ```
 npm ci
 cp apps/api/.env.example apps/api/.env
+npm run secret -w apps/api
 npm run db:up
 npm run db:deploy -w apps/api
 npm run db:seed -w apps/api
 npm run dev:api
 ```
 
+Команда `secret` друкує випадковий ключ. Вставте його в `apps/api/.env` після `JWT_SECRET=`, перш ніж запускати сервер.
+
 Сайт запустіть у другому терміналі: `npm run dev:web`, адреса http://localhost:3001.
 
 Сервер відповідає на http://localhost:3000/api/v1. Документація: http://localhost:3000/docs. Готові запити: `apps/api/requests.http`. Перевірка стану: http://localhost:3000/health/ready.
 
-Навчальні токени: `student-token`, `teacher-token`, `admin-token`.
+Навчальні користувачі: `olena@example.com` (студентка), `andrii@example.com` (викладач), `mariia@example.com` (адміністраторка). Пароль у всіх `demo-password-2027`.
 
 Якщо щось не працює:
 
-- «Перевірте змінні середовища»: немає файлу `apps/api/.env`.
+- «Перевірте змінні середовища»: немає файлу `apps/api/.env` або в ньому порожній `JWT_SECRET`.
 - `/health/ready` відповідає 503: база не запущена, виконайте `npm run db:up`.
 - `EADDRINUSE`: порт 3000 зайнятий. Зупиніть іншу програму або додайте `PORT=3005` у `.env`.
 - Сайт показує «Не вдалося завантажити дані»: сервер на порту 3000 не запущено.
-- Запити відповідають 401: бракує заголовка `Authorization: Bearer student-token`.
-- Запити з токеном відповідають 500 або 401 одразу після запуску: не виконано `db:deploy` чи `db:seed`.
+- Запити відповідають 401: бракує заголовка `Authorization: Bearer …` або минуло 10 хвилин, увійдіть знову.
+- Вхід відповідає 429: п'ять хибних паролів поспіль. Зачекайте 15 хвилин або перезапустіть сервер.
+- Вхід на сайті не запам'ятовується: Safari не приймає захищені cookie з `http://localhost`. Візьміть Chrome, Edge або Firefox.
+- Вхід відповідає 500 або 401 одразу після запуску: не виконано `db:deploy` чи `db:seed`.
 
 ## Команди для бази
 
@@ -84,10 +89,10 @@ npm run dev:api
 
 ## Код уроків
 
-Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 50:
+Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 54:
 
 ```
-git switch --detach lesson-50
+git switch --detach lesson-54
 ```
 
 ## Звіти та AI

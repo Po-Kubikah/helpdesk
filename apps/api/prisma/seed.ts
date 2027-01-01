@@ -1,3 +1,4 @@
+import { hashPassword } from '../src/auth/passwords.js';
 import type { Prisma } from '../src/generated/prisma/client.js';
 import { prisma } from './client.js';
 
@@ -15,12 +16,15 @@ const withTag = (name: string) => ({
   },
 });
 
+// Пароль навчальний і відомий усім, тому лише для своєї бази
+const passwordHash = await hashPassword('demo-password-2027');
+
 // upsert створює запис лише тоді, коли його ще немає
 for (const user of users) {
   await prisma.user.upsert({
     where: { email: user.email },
-    update: {},
-    create: user,
+    update: { passwordHash },
+    create: { ...user, passwordHash },
   });
 }
 

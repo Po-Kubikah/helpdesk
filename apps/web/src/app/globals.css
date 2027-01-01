@@ -242,3 +242,15 @@ textarea {
 .card + .card {
   margin-top: 12px;
 }
+
+.narrow {
+  max-width: 440px;
+  padding-top: 64px;
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}

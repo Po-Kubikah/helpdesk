@@ -30,7 +30,9 @@ export class AuthGuard implements CanActivate {
     const req = ctx.switchToHttp().getRequest<AppRequest>();
     const [scheme, token] = req.headers.authorization?.split(' ') ?? [];
     const user =
-      scheme === 'Bearer' && token ? await this.auth.verify(token) : undefined;
+      scheme === 'Bearer' && token
+        ? await this.auth.verifyAccess(token)
+        : undefined;
     if (!user) throw new UnauthorizedException('Потрібен дійсний токен');
     req.user = user;
     return true;

@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
-import { demoToken } from './api';
+import { api, unwrap } from './api';
 import { ticketQueries } from './queries';
 
 const url = process.env.NEXT_PUBLIC_LIVE_URL ?? 'http://localhost:3000';
@@ -14,7 +14,12 @@ export function useTicketLive(ticketId: number): boolean {
   const [isLive, setIsLive] = useState(false);
 
   useEffect(() => {
-    const socket = io(`${url}/tickets`, { auth: { token: demoToken } });
+    const socket = io(`${url}/tickets`, {
+      // Функція, а не значення: для кожного підключення свіжий токен
+      auth: (send) => {
+        unwrap(api.POST('/auth/live-token')).then(send, () => send({}));
+      },
+    });
     // Подія каже лише, що щось змінилося. Дані TanStack Query візьме з API
     const refresh = () =>
       client.invalidateQueries({ queryKey: ticketQueries.all() });

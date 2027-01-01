@@ -14,6 +14,7 @@ export function createOpenApi(app: INestApplication): OpenAPIObject {
     .addServer('http://localhost:3000/api/v1')
     .addBearerAuth()
     .addSecurityRequirements('bearer')
+    .addTag('auth', 'Реєстрація, вхід і вихід')
     .addTag('tickets', 'Заявки та їхні стани')
     .addTag('comments', 'Коментарі до заявок')
     .addTag('users', 'Користувачі')

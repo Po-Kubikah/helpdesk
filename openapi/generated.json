@@ -1,6 +1,236 @@
 {
   "openapi": "3.1.0",
   "paths": {
+    "/auth/register": {
+      "post": {
+        "description": "Новий користувач завжди студент.",
+        "operationId": "register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Створено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Запит не вдалося розібрати",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Суперечить поточному стану даних",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Дані не відповідають правилам",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Зареєструватися",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "description": "Refresh-токен надходить у cookie, а не в тілі відповіді.",
+        "operationId": "login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Сесію почато",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Запит не вдалося розібрати",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Вхід не підтверджено",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Дані не відповідають правилам",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Забагато спроб, зачекайте",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Увійти",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "description": "Потрібна cookie. Старий refresh-токен більше не діє.",
+        "operationId": "refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Сесію продовжено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionEntity"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Вхід не підтверджено",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Продовжити сесію",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "description": "Завершує сесію цього пристрою.",
+        "operationId": "logout",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Сесію завершено"
+          }
+        },
+        "security": [
+          {}
+        ],
+        "summary": "Вийти",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/live-token": {
+      "post": {
+        "description": "Діє одну хвилину й лише для підключення Socket.IO.",
+        "operationId": "createLiveToken",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Токен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveTokenEntity"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Вхід не підтверджено",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Токен для живих оновлень",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/users/me": {
       "get": {
         "description": "Користувач, якому належить токен.",
@@ -18,7 +248,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -122,7 +352,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -191,7 +421,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -253,7 +483,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -263,7 +493,7 @@
             }
           },
           "404": {
-            "description": "Заявки немає",
+            "description": "Не знайдено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -323,7 +553,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -343,7 +573,7 @@
             }
           },
           "404": {
-            "description": "Заявки немає",
+            "description": "Не знайдено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -396,7 +626,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -416,7 +646,7 @@
             }
           },
           "404": {
-            "description": "Заявки немає",
+            "description": "Не знайдено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -478,7 +708,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -498,7 +728,7 @@
             }
           },
           "404": {
-            "description": "Заявки немає",
+            "description": "Не знайдено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -508,7 +738,7 @@
             }
           },
           "409": {
-            "description": "Такий перехід стану заборонено",
+            "description": "Суперечить поточному стану даних",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -590,7 +820,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -600,7 +830,7 @@
             }
           },
           "404": {
-            "description": "Заявки немає",
+            "description": "Не знайдено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -670,7 +900,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -680,7 +910,7 @@
             }
           },
           "404": {
-            "description": "Заявки немає",
+            "description": "Не знайдено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -723,7 +953,7 @@
             }
           },
           "401": {
-            "description": "Немає токена або він недійсний",
+            "description": "Вхід не підтверджено",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -750,6 +980,10 @@
     }
   },
   "tags": [
+    {
+      "name": "auth",
+      "description": "Реєстрація, вхід і вихід"
+    },
     {
       "name": "tickets",
       "description": "Заявки та їхні стани"
@@ -832,6 +1066,31 @@
           "status"
         ]
       },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ]
+      },
       "Role": {
         "type": "string",
         "enum": [
@@ -865,6 +1124,55 @@
           "id",
           "name",
           "email"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "SessionEntity": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Скільки секунд діє accessToken"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserEntity"
+          }
+        },
+        "required": [
+          "accessToken",
+          "expiresIn",
+          "user"
+        ]
+      },
+      "LiveTokenEntity": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
         ]
       },
       "TicketStatus": {

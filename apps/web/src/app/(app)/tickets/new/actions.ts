@@ -1,6 +1,5 @@
 'use server';
 
-import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { api, ApiError, unwrap } from '@/lib/api';
 import {
@@ -46,6 +45,5 @@ export async function createTicket(
     );
     return { errors, failure: error.message, values };
   }
-  updateTag('stats');
   redirect(`/tickets/${id}`); // поза try: redirect працює через виняток
 }

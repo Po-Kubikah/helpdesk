@@ -1,10 +1,9 @@
-import { connection } from 'next/server';
-import { getStats } from '@/lib/stats';
+import { api, unwrap } from '@/lib/api';
 import { statusLabels, type TicketStatus } from '@/lib/ticket';
 
 export async function StatsPanel() {
-  await connection(); // під час збірки API ще не працює
-  const { byStatus } = await getStats();
+  // Без use cache: відповідь залежить від того, хто питає
+  const { byStatus } = await unwrap(api.GET('/stats'));
   return (
     <dl className="stats">
       {Object.entries(statusLabels).map(([status, label]) => (

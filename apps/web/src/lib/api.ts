@@ -3,9 +3,6 @@ import type { components, paths } from './api-types';
 
 type Problem = components['schemas']['ProblemDto'];
 
-// Навчальний токен, не секрет. В уроці 54 його замінить справжній вхід
-export const demoToken = 'teacher-token';
-
 const TIMEOUT = 10_000;
 
 export class ApiError extends Error {
@@ -19,7 +16,18 @@ export class ApiError extends Error {
   }
 }
 
+const isServer = typeof window === 'undefined';
+
+// На сервері Next.js токен беремо з cookie поточного запиту.
+// У браузері cookie прочитати не можна, там токен додає посередник
+async function addToken(request: Request): Promise<void> {
+  const { cookies } = await import('next/headers');
+  const token = (await cookies()).get('__Host-access')?.value;
+  if (token) request.headers.set('Authorization', `Bearer ${token}`);
+}
+
 async function send(request: Request): Promise<Response> {
+  if (isServer) await addToken(request);
   const signal = AbortSignal.any([
     request.signal, // скасування з компонента
     AbortSignal.timeout(TIMEOUT),
@@ -32,18 +40,17 @@ async function send(request: Request): Promise<Response> {
   }
 }
 
-// Адреси, параметри й відповіді перевіряє TypeScript за контрактом API
+// Адресу API знає лише сервер Next.js
+export const apiUrl = process.env.API_URL ?? 'http://localhost:3000/api/v1';
+
+// Адреси, параметри й відповіді перевіряє TypeScript за контрактом API.
+// Браузер звертається до свого сайту, а той додає токен і пересилає запит
 export const api = createClient<paths>({
-  // API_URL бачить лише сервер Next.js, NEXT_PUBLIC_API_URL бачить і браузер
-  baseUrl:
-    process.env.API_URL ??
-    process.env.NEXT_PUBLIC_API_URL ??
-    'http://localhost:3000/api/v1',
-  headers: { Authorization: `Bearer ${demoToken}` },
+  baseUrl: isServer ? apiUrl : '/api/backend',
   fetch: send,
 });
 
-interface ApiResult<T> {
+export interface ApiResult<T> {
   data?: T;
   error?: unknown;
   response: Response;

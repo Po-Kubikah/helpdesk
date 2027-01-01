@@ -35,9 +35,12 @@ model User {
   name     String    @db.VarChar(100)
   email    String    @unique @db.VarChar(254)
   role     Role      @default(student)
+  // Сам пароль не зберігаємо ніколи. Без хешу увійти не можна
+  passwordHash String? @map("password_hash") @db.VarChar(255)
   created  Ticket[]  @relation("Author")
   assigned Ticket[]  @relation("Assignee")
   comments Comment[]
+  refreshTokens RefreshToken[]
 
   @@map("users")
 }
@@ -101,4 +104,20 @@ model TicketTag {
   @@id([ticketId, tagId])
   @@index([tagId])
   @@map("ticket_tags")
+}
+
+// Кожне оновлення сесії створює новий рядок тієї самої родини
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  familyId  String    @map("family_id") @db.Uuid
+  userId    Int       @map("user_id")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([userId])
+  @@map("refresh_tokens")
 }
