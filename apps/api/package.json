@@ -4,9 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
-    "start": "npm run build && node dist/src/index.js",
-    "test": "npm run build && node --test \"dist/test/**/*.spec.js\"",
-    "typecheck": "tsc --noEmit"
+    "dev": "nest start --watch",
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --outDir dist-test && node --test \"dist-test/test/**/*.spec.js\""
+  },
+  "dependencies": {
+    "@nestjs/common": "12.8.0",
+    "@nestjs/core": "12.8.0",
+    "@nestjs/platform-express": "12.8.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.1.0",
+    "@types/express": "5.0.6"
   }
 }

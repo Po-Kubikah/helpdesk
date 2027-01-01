@@ -8,8 +8,10 @@
 
 ```
 npm ci
-npm start
+npm run dev:api
 ```
+
+Сервер відповідає на http://localhost:3000/api/v1. Готові запити: `apps/api/requests.http`.
 
 ## Перевірки
 
@@ -18,7 +20,8 @@ npm start
 | `npm run check:contract` | перевіряє контракт API                   |
 | `npm run lint`           | шукає помилки                            |
 | `npm run typecheck`      | перевіряє типи                           |
-| `npm test`               | збирає проєкт і запускає тести           |
+| `npm test`               | запускає тести                           |
+| `npm run build`          | збирає проєкт у `dist`                   |
 | `npm run format`         | форматує код                             |
 | `npm run format:check`   | перевіряє форматування, нічого не змінює |
 
@@ -44,10 +47,10 @@ node demos/11_http/server.mjs
 
 ## Код уроків
 
-Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 15:
+Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 18:
 
 ```
-git switch --detach lesson-15
+git switch --detach lesson-18
 ```
 
 ## Звіти та AI

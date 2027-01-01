@@ -1,0 +1,23 @@
+# Запити для розширення REST Client у VS Code
+@api = http://localhost:3000/api/v1
+
+### Усі заявки: 200
+GET {{api}}/tickets
+
+### Одна заявка: 200
+GET {{api}}/tickets/1
+
+### Не число: 400
+GET {{api}}/tickets/abc
+
+### Немає такої заявки: 404
+GET {{api}}/tickets/999
+
+### Нова заявка: 201
+POST {{api}}/tickets
+Content-Type: application/json
+
+{ "title": "Не друкує принтер", "priority": "medium" }
+
+### Поточний користувач: 200
+GET {{api}}/users/me

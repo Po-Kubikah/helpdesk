@@ -7,6 +7,7 @@ export interface Ticket {
   description?: string; // поля може не бути
   status: TicketStatus;
   priority: Priority;
+  tags: string[];
   readonly authorId: number;
   assigneeId: number | null; // поле є завжди, але виконавця може не бути
   readonly createdAt: string; // час у форматі ISO 8601

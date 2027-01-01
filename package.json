@@ -9,14 +9,15 @@
     "apps/*"
   ],
   "scripts": {
-    "start": "npm start -w apps/api",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces",
     "build": "npm run build --workspaces",
-    "check:contract": "spectral lint openapi/openapi.yaml --fail-severity=warn"
+    "check:contract": "spectral lint openapi/openapi.yaml --fail-severity=warn",
+    "dev:api": "npm run dev -w apps/api",
+    "start:api": "npm start -w apps/api"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
