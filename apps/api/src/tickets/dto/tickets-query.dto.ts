@@ -1,3 +1,4 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsString, Max, MaxLength, Min } from 'class-validator';
 import { Trim } from '../../common/trim.js';
@@ -16,11 +17,13 @@ import {
 
 // У рядку запиту все є текстом, тому числа перетворює @Type
 export class TicketsQueryDto implements TicketsQuery {
+  @ApiPropertyOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   page: number = 1;
 
+  @ApiPropertyOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
@@ -28,10 +31,12 @@ export class TicketsQueryDto implements TicketsQuery {
   pageSize: number = 10;
 
   @IfPresent()
+  @ApiProperty({ enum: STATUSES, enumName: 'TicketStatus' })
   @IsIn(STATUSES)
   status?: TicketStatus;
 
   @IfPresent()
+  @ApiProperty({ enum: PRIORITIES, enumName: 'Priority' })
   @IsIn(PRIORITIES)
   priority?: Priority;
 
@@ -46,6 +51,7 @@ export class TicketsQueryDto implements TicketsQuery {
   @MaxLength(100)
   q?: string;
 
+  @ApiPropertyOptional({ enum: TICKET_SORTS })
   @IsIn(TICKET_SORTS)
   sort: TicketSort = '-createdAt';
 }

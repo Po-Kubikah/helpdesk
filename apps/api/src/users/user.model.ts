@@ -1,4 +1,5 @@
-export type Role = 'student' | 'teacher' | 'admin';
+export const ROLES = ['student', 'teacher', 'admin'] as const;
+export type Role = (typeof ROLES)[number];
 
 export interface User {
   readonly id: number;

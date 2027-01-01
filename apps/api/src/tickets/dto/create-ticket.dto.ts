@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayUnique,
@@ -23,6 +24,7 @@ export class CreateTicketDto implements CreateTicketInput {
   @MaxLength(4000, { message: 'Опис довший за 4000 символів' })
   description?: string;
 
+  @ApiProperty({ enum: PRIORITIES, enumName: 'Priority' })
   @IsIn(PRIORITIES, { message: `Пріоритет: ${PRIORITIES.join(', ')}` })
   priority!: Priority;
 

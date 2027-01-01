@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/mapped-types';
+import { PartialType } from '@nestjs/swagger';
 import { IsInt, IsPositive, ValidateIf } from 'class-validator';
 import type { UpdateTicketInput } from '../ticket.inputs.js';
 import { CreateTicketDto } from './create-ticket.dto.js';

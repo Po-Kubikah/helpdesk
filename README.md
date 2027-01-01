@@ -11,13 +11,13 @@ npm ci
 npm run dev:api
 ```
 
-Сервер відповідає на http://localhost:3000/api/v1. Готові запити: `apps/api/requests.http`. Навчальні токени: `student-token`, `teacher-token`, `admin-token`.
+Сервер відповідає на http://localhost:3000/api/v1. Документація: http://localhost:3000/docs. Готові запити: `apps/api/requests.http`. Навчальні токени: `student-token`, `teacher-token`, `admin-token`.
 
 ## Перевірки
 
 | Команда                  | Що робить                                |
 | ------------------------ | ---------------------------------------- |
-| `npm run check:contract` | перевіряє контракт API                   |
+| `npm run check:contract` | порівнює код із контрактом API           |
 | `npm run lint`           | шукає помилки                            |
 | `npm run typecheck`      | перевіряє типи                           |
 | `npm test`               | запускає тести                           |
@@ -47,10 +47,10 @@ npm run dev:api
 
 ## Код уроків
 
-Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 22:
+Кожен практичний урок має мітку. Щоб відкрити код таким, яким він був наприкінці уроку 25:
 
 ```
-git switch --detach lesson-22
+git switch --detach lesson-25
 ```
 
 ## Звіти та AI

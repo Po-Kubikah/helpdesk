@@ -15,9 +15,10 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces",
     "build": "npm run build --workspaces",
-    "check:contract": "spectral lint openapi/openapi.yaml --fail-severity=warn",
+    "check:contract": "npm run openapi && spectral lint openapi/openapi.yaml openapi/generated.json --fail-severity=warn && node scripts/compare-contract.mjs",
     "dev:api": "npm run dev -w apps/api",
-    "start:api": "npm start -w apps/api"
+    "start:api": "npm start -w apps/api",
+    "openapi": "npm run build -w apps/api && node apps/api/dist/cli/write-openapi.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -27,7 +28,8 @@
     "eslint-config-prettier": "10.3.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.79.0"
+    "typescript-eslint": "8.79.0",
+    "yaml": "2.9.1"
   },
   "allowScripts": {
     "@scarf/scarf": false

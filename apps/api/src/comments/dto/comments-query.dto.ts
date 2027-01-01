@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, Max, Min } from 'class-validator';
 import { IfPresent } from '../../common/validation.js';
@@ -10,6 +11,7 @@ export class CommentsQueryDto implements CommentsQuery {
   @Min(1)
   cursor?: number;
 
+  @ApiPropertyOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)

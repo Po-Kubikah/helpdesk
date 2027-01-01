@@ -3,3 +3,4 @@ dist
 coverage
 package-lock.json
 dist-test
+openapi/generated.json
