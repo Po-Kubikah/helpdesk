@@ -1,53 +1,75 @@
 # Запити для розширення REST Client у VS Code
 @api = http://localhost:3000/api/v1
+@student = student-token
+@teacher = teacher-token
+@admin = admin-token
 
 ### Усі заявки: 200
 GET {{api}}/tickets
+Authorization: Bearer {{student}}
 
 ### Одна заявка: 200
 GET {{api}}/tickets/1
+Authorization: Bearer {{student}}
 
 ### Не число: 400
 GET {{api}}/tickets/abc
+Authorization: Bearer {{student}}
 
 ### Немає такої заявки: 404
 GET {{api}}/tickets/999
+Authorization: Bearer {{student}}
 
 ### Нова заявка: 201
 POST {{api}}/tickets
+Authorization: Bearer {{student}}
 Content-Type: application/json
 
 { "title": "Не друкує принтер", "priority": "medium" }
 
 ### Поточний користувач: 200
 GET {{api}}/users/me
+Authorization: Bearer {{student}}
 
 ### Зайве поле status: 422
 POST {{api}}/tickets
+Authorization: Bearer {{student}}
 Content-Type: application/json
 
 { "title": "Тест", "priority": "low", "status": "closed" }
 
 ### Фільтри й сортування: 200
 GET {{api}}/tickets?status=open&sort=-priority&pageSize=5
+Authorization: Bearer {{student}}
 
 ### Змінити назву: 200
 PATCH {{api}}/tickets/1
+Authorization: Bearer {{student}}
 Content-Type: application/json
 
 { "title": "Проєктор не вмикається" }
 
 ### open → closed: 409
 POST {{api}}/tickets/1/status
+Authorization: Bearer {{teacher}}
 Content-Type: application/json
 
 { "status": "closed" }
 
 ### Коментар: 201
 POST {{api}}/tickets/1/comments
+Authorization: Bearer {{student}}
 Content-Type: application/json
 
 { "text": "Перевірте кабель" }
 
 ### Видалити: 204
 DELETE {{api}}/tickets/1
+Authorization: Bearer {{admin}}
+
+### Без токена: 401
+GET {{api}}/tickets
+
+### Студент видаляє: 403
+DELETE {{api}}/tickets/1
+Authorization: Bearer {{student}}

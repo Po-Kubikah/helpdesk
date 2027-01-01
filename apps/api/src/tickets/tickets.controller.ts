@@ -5,15 +5,16 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
   Res,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { CurrentUser, Roles } from '../auth/decorators.js';
 import type { Page } from '../common/page.js';
-import { DEMO_USER_ID } from '../users/users.service.js';
+import { ParseIdPipe } from '../common/parse-id.pipe.js';
+import type { User } from '../users/user.model.js';
 import { ChangeStatusDto } from './dto/change-status.dto.js';
 import { CreateTicketDto } from './dto/create-ticket.dto.js';
 import { TicketsQueryDto } from './dto/tickets-query.dto.js';
@@ -30,40 +31,42 @@ export class TicketsController {
     return this.tickets.findPage(query);
   }
 
-  // Параметр шляху завжди рядок. ParseIntPipe робить із нього число або дає 400
   @Get(':ticketId')
-  getTicket(@Param('ticketId', ParseIntPipe) id: number): Promise<Ticket> {
+  getTicket(@Param('ticketId', ParseIdPipe) id: number): Promise<Ticket> {
     return this.tickets.findOne(id);
   }
 
   @Post()
   async createTicket(
     @Body() dto: CreateTicketDto,
+    @CurrentUser() user: User,
     @Res({ passthrough: true }) res: Response,
   ): Promise<Ticket> {
-    const ticket = await this.tickets.create(dto, DEMO_USER_ID);
+    const ticket = await this.tickets.create(dto, user.id);
     res.location(`/api/v1/tickets/${ticket.id}`);
     return ticket;
   }
 
   @Patch(':ticketId')
   updateTicket(
-    @Param('ticketId', ParseIntPipe) id: number,
+    @Param('ticketId', ParseIdPipe) id: number,
     @Body() dto: UpdateTicketDto,
   ): Promise<Ticket> {
     return this.tickets.update(id, dto);
   }
 
   @Delete(':ticketId')
+  @Roles('admin')
   @HttpCode(204)
-  deleteTicket(@Param('ticketId', ParseIntPipe) id: number): Promise<void> {
+  deleteTicket(@Param('ticketId', ParseIdPipe) id: number): Promise<void> {
     return this.tickets.delete(id);
   }
 
   @Post(':ticketId/status')
+  @Roles('teacher', 'admin')
   @HttpCode(200) // нічого не створено, тому не 201
   changeTicketStatus(
-    @Param('ticketId', ParseIntPipe) id: number,
+    @Param('ticketId', ParseIdPipe) id: number,
     @Body() dto: ChangeStatusDto,
   ): Promise<Ticket> {
     return this.tickets.changeStatus(id, dto.status);

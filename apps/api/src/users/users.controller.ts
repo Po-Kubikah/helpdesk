@@ -1,13 +1,11 @@
 import { Controller, Get } from '@nestjs/common';
+import { CurrentUser } from '../auth/decorators.js';
 import type { User } from './user.model.js';
-import { DEMO_USER_ID, UsersService } from './users.service.js';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly users: UsersService) {}
-
   @Get('me')
-  getCurrentUser(): User {
-    return this.users.findOne(DEMO_USER_ID);
+  getCurrentUser(@CurrentUser() user: User): User {
+    return user;
   }
 }

@@ -61,6 +61,12 @@
               "pm.test('Названо поле title', () => {",
               "  const fields = pm.response.json().errors.map((e) => e.field);",
               "  pm.expect(fields).to.include('title');",
+              "});",
+              "pm.test('Помилка у форматі problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
+              "    'application/problem+json',",
+              "  );",
+              "  pm.expect(pm.response.json().requestId).to.be.a('string');",
               "});"
             ]
           }
@@ -96,6 +102,12 @@
             "exec": [
               "pm.test('Код 422', () => {",
               "  pm.response.to.have.status(422);",
+              "});",
+              "pm.test('Помилка у форматі problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
+              "    'application/problem+json',",
+              "  );",
+              "  pm.expect(pm.response.json().requestId).to.be.a('string');",
               "});"
             ]
           }
@@ -203,6 +215,12 @@
             "exec": [
               "pm.test('Код 400', () => {",
               "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Помилка у форматі problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
+              "    'application/problem+json',",
+              "  );",
+              "  pm.expect(pm.response.json().requestId).to.be.a('string');",
               "});"
             ]
           }
@@ -224,6 +242,12 @@
             "exec": [
               "pm.test('Код 404', () => {",
               "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Помилка у форматі problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
+              "    'application/problem+json',",
+              "  );",
+              "  pm.expect(pm.response.json().requestId).to.be.a('string');",
               "});"
             ]
           }
@@ -283,6 +307,12 @@
             "exec": [
               "pm.test('Код 409', () => {",
               "  pm.response.to.have.status(409);",
+              "});",
+              "pm.test('Помилка у форматі problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
+              "    'application/problem+json',",
+              "  );",
+              "  pm.expect(pm.response.json().requestId).to.be.a('string');",
               "});"
             ]
           }
@@ -297,6 +327,16 @@
           }
         ],
         "url": "{{baseUrl}}/tickets/{{ticketId}}/status",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{teacherToken}}",
+              "type": "string"
+            }
+          ]
+        },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"status\": \"resolved\"\n}",
@@ -332,6 +372,16 @@
           }
         ],
         "url": "{{baseUrl}}/tickets/{{ticketId}}/status",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{teacherToken}}",
+              "type": "string"
+            }
+          ]
+        },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"status\": \"in_progress\"\n}",
@@ -425,7 +475,64 @@
       }
     },
     {
-      "name": "Видалити заявку",
+      "name": "Без токена",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 401', () => {",
+              "  pm.response.to.have.status(401);",
+              "});",
+              "pm.test('Помилка у форматі problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
+              "    'application/problem+json',",
+              "  );",
+              "  pm.expect(pm.response.json().requestId).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Студент видаляє заявку",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Код 403', () => {",
+              "  pm.response.to.have.status(403);",
+              "});",
+              "pm.test('Помилка у форматі problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
+              "    'application/problem+json',",
+              "  );",
+              "  pm.expect(pm.response.json().requestId).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}"
+      }
+    },
+    {
+      "name": "Адміністратор видаляє заявку",
       "event": [
         {
           "listen": "test",
@@ -442,7 +549,17 @@
       "request": {
         "method": "DELETE",
         "header": [],
-        "url": "{{baseUrl}}/tickets/{{ticketId}}"
+        "url": "{{baseUrl}}/tickets/{{ticketId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
       }
     },
     {
@@ -455,6 +572,12 @@
             "exec": [
               "pm.test('Код 404', () => {",
               "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test('Помилка у форматі problem+json', () => {",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include(",
+              "    'application/problem+json',",
+              "  );",
+              "  pm.expect(pm.response.json().requestId).to.be.a('string');",
               "});"
             ]
           }
@@ -475,6 +598,28 @@
     {
       "key": "ticketId",
       "value": ""
+    },
+    {
+      "key": "studentToken",
+      "value": "student-token"
+    },
+    {
+      "key": "teacherToken",
+      "value": "teacher-token"
+    },
+    {
+      "key": "adminToken",
+      "value": "admin-token"
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{studentToken}}",
+        "type": "string"
+      }
+    ]
+  }
 }
